@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admission Unwrapped privacy</title>
+<meta name="claude:search" content="Privacy policy for Admission Unwrapped, the college essay season recap. Explains in plain language what the site reads from Google Drive, where the counting happens, and how to remove access.">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#16123a;font:17px/1.6 Figtree,system-ui,sans-serif}
+header{background:#ffe14a}header,main{padding:clamp(32px,6vw,64px) max(5vw,16px)}header>*,main>*{max-width:680px;margin-inline:auto}
+h1,h2{font-family:Anybody,Impact,sans-serif;font-weight:850;font-stretch:115%;line-height:1.1;text-wrap:balance}h1{font-size:clamp(32px,6vw,52px);margin-block:20px 14px}h2{font-size:22px;margin-block:34px 8px}
+main>:first-child{margin-top:0}p,ul{margin-block:0 12px}li{margin-bottom:6px}a{color:#2338c9}header a{color:inherit}
+:focus-visible{outline:3px solid #2b4bff;outline-offset:3px}
+</style>
+</head>
+<body>
+<header><p><a href="/">Back to Admission Unwrapped</a></p><h1>Your essays stay in your browser.</h1><p>Privacy policy, last updated December 28, 2026</p></header>
+<main>
+<h2>What the site reads</h2>
+<p>When you connect Google Drive, you choose the docs. For those docs only, the site asks Google for:</p>
+<ul><li>the title and the date the doc was created</li><li>the edit history: when each saved version was made and the name of the person who last edited it</li><li>comments and replies, with their authors' names</li><li>the text, now and in older versions Google still has, to count words written, deleted and used most</li></ul>
+<p>The site never edits, shares or deletes your docs. Google's permission screen may mention editing because Google offers one permission for the files you pick, and it covers both reading and editing.</p>
+<h2>What happens to it</h2>
+<p>All the counting happens in your browser tab. Admission Unwrapped has no server and no database. Your essays, names, comments and results are never sent to us, sold, used for ads or used to train AI. No person working on the site can see them. Essay text, comments and results are cleared when you close or reload the tab.</p>
+<p>So you don't have to pick your docs every time, this browser remembers the IDs and titles of the docs you picked, and any names you marked as yours. That list stays on your device. Choose "Forget these" after signing in, or clear this site's data in your browser, to remove it. On a shared computer, do that before you leave.</p>
+<h2>What you choose to share</h2>
+<p>The share image and friend code are made only for you to send. The image leaves doc names out unless you turn them on. A friend code holds the name you type and nine totals, with no essay text or doc names. Anyone you send it to can read those totals.</p>
+<h2>Other companies involved</h2>
+<p>Google handles sign-in and file picking and supplies the fonts. The company hosting this site, such as GitHub, delivers its pages. Like any website, they may log technical details such as your IP address under their own policies. The site adds no analytics or tracking.</p>
+<h2>Google user data</h2>
+<p>Admission Unwrapped's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<h2>Removing access</h2>
+<p>You can disconnect Admission Unwrapped at any time from <a href="https://myaccount.google.com/connections">your Google Account's connections page</a>. We hold no data, so there is nothing for us to delete. The list of picks in your own browser stays until you clear it.</p>
+<h2>Changes and questions</h2>
+<p>If this policy changes, the date at the top will change too. <span id="ask">For questions, open an issue on this site's GitHub repository.</span></p>
+</main>
+<footer style="padding:20px max(5vw,16px);background:#16123a;color:#fff;text-align:right">Made by Yiguo Zhang</footer>
+<script>
+{ // On GitHub Pages, link straight to this site's own repository.
+  const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+  if (m) { const seg = location.pathname.split("/").filter(Boolean), repo = seg.length > 1 ? seg[0] : m[0], a = document.createElement("a");
+    a.href = `https://github.com/${m[1]}/${encodeURIComponent(repo)}/issues`; a.textContent = "this site's GitHub repository"; document.getElementById("ask").replaceChildren("For questions, open an issue on ", a, "."); }
+}
+</script>
+</body>
+</html>
