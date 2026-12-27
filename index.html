@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admission Unwrapped</title>
+<meta name="claude:search" content="Admission Unwrapped turns the edit history of your college essays into a tap-through season recap, like a year-in-review for application writing. Connect Google Drive, pick your essay docs, and see total changes, time spent, late nights, top contributors, comments and a shareable image. Bold flat yellow, blue and pink cards with collaborator cursors. Opens with sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#16123a;--yel:#ffe14a;--pink:#ff5a8a;--blue:#2b4bff;--org:#ff7a2f;--paper:#fff;--bg:#fff;--fg:#16123a;--line:#16123a26}
+:root[data-theme=dark]{color-scheme:dark;--bg:#16123a;--fg:#fff;--line:#ffffff33}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#16123a;--fg:#fff;--line:#ffffff33}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Anybody,Impact,sans-serif;font-weight:850;font-stretch:115%;line-height:1.03;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6.4vw,76px)}h2{font-size:clamp(28px,4vw,46px)}h3{font-size:20px}
+p{margin:0;max-width:62ch}
+.band{padding:clamp(36px,6vw,80px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+button,.btn{font:700 16px/1.2 Figtree,sans-serif;min-height:48px;padding:12px 22px;border:2px solid var(--ink);border-radius:6px;background:var(--ink);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.flag{display:inline-block;background:var(--f,var(--pink));color:var(--ft,#16123a);font:700 13px/1 Figtree,sans-serif;padding:5px 7px;border-radius:0 4px 4px 4px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--yel);color:var(--ink);padding-bottom:0;overflow:hidden}
+.hero .in>:first-child{padding-bottom:clamp(28px,5vw,64px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.brand{font:850 20px/1 Anybody,sans-serif;font-stretch:130%;margin-bottom:clamp(28px,6vw,72px)}.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}.lk{display:flex;align-items:center;gap:8px;background:none;color:inherit;border:0;padding:0 8px}.lk[hidden]{display:none}
+.hero p{font-size:18px;margin:20px 0 26px}.hero small{display:block;margin-top:16px;font-size:14px}
+.sheet{background:#fff;box-shadow:0 0 0 2px var(--ink);padding:clamp(30px,5vw,60px) clamp(22px,4vw,52px) 90px;font:400 clamp(17px,1.9vw,22px)/2.15 Figtree,sans-serif;align-self:end;min-height:430px}
+.sheet s{color:#7a7791;text-decoration-color:var(--pink);text-decoration-thickness:3px}
+.cur{position:relative;border-left:3px solid var(--f);margin:0 2px;animation:bl 1.1s steps(1) infinite}
+.cur .flag{position:absolute;left:-3px;top:-1.55em;animation:none}
+.hl{background:#ffe14a;padding:3px 0}
+@keyframes bl{60%{border-color:transparent}}
+@media(max-width:760px){.hero .in>:first-child{padding-bottom:0}.hero .in{grid-template-columns:minmax(0,1fr)}.brand{margin-bottom:28px}.sheet{min-height:0;padding-bottom:50px}}
+</style>
+<header class="band hero"><div class="in">
+ <div>
+  <div class="brand"><span>Admission Unwrapped</span><button class="lk" id="lk" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span id="lkt">Share</span></button></div>
+  <h1>Your college essays, counted.</h1>
+  <p>Pick your essay docs and get the season back as a story: every change, every 2 a.m., and whoever left all those comments.</p>
+  <div class="row"><button id="go">Connect Google Drive</button><button id="demo" class="alt">Play the sample</button></div>
+  <small>Free, up to 50 docs at a time. No AI reads your essays. The counting happens in your browser.</small>
+ </div>
+ <div class="sheet" role="img" aria-label="An essay draft with crossed-out openings and three collaborators' cursors">
+  <s>I have always been passionate about science.</s> <s>Ever since I was young,</s> <s>Webster's Dictionary defines</s> The rice cooker<span class="cur" style="--f:#ff5a8a"><span class="flag">You, 1:47 a.m.</span></span> clicked off at six. <span class="hl">Nobody moved.</span><span class="cur" style="--f:#2b4bff;--ft:#fff"><span class="flag">Counselor</span></span> My grandmother <s>said</s> <s>whispered</s> <s>exclaimed</s> said,<span class="cur" style="--f:#ff7a2f"><span class="flag">Mom</span></span>
+ </div>
+</div></header>
+
+<style>
+#stats .top{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:end;margin-bottom:28px}
+.src{font-size:14px;background:var(--pink);color:var(--ink);padding:4px 9px;border-radius:4px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));border-top:2px solid var(--fg)}
+.grid div{padding:16px 16px 16px 0;border-bottom:1px solid var(--line)}
+.grid dt{font-size:14px}.grid dd{margin:2px 0 0;font:800 25px/1.15 Anybody,sans-serif;overflow-wrap:anywhere}.grid dd small{display:block;font:500 14px/1.4 Figtree,sans-serif;margin-top:4px}
+dl{margin:0}.scroll{overflow-x:auto;margin-top:36px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:14px;border-bottom:2px solid var(--fg)}
+th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal;min-width:150px;overflow-wrap:anywhere}
+</style>
+<section class="band" id="stats"><div class="in">
+ <div class="top"><h2>Every number</h2><span class="src" id="src">Sample data, invented for this page</span></div>
+ <dl class="grid" id="all"></dl>
+ <div class="scroll"><table id="docs"></table></div>
+</div></section>
+
+<style>
+.how{background:var(--blue);color:#fff}.how .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px clamp(28px,5vw,64px)}
+.how h2{grid-column:1/-1}.how h3{margin-bottom:8px}
+footer{background:var(--ink);color:#fff}footer .in{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+footer button{background:var(--yel);color:var(--ink);border-color:var(--yel)}
+</style>
+<section class="band how"><div class="in">
+ <h2>How the counting works</h2>
+ <div><h3>Changes</h3><p>Google Docs numbers its revisions with a counter that climbs as you type. We read where it ended up. One change is a small burst of typing, not one key. Google doesn't document the counter, so read it as how much a doc moved, not an exact tally.</p></div>
+ <div><h3>Time</h3><p>An estimate: one minute for every 20 changes, and never longer than the real gap between two saved versions. Staring at a blank page doesn't count, sadly.</p></div>
+ <div><h3>People</h3><p>Each saved version belongs to whoever edited last, so a shared session goes to one person. Comments and replies are counted unless someone deleted them.</p></div>
+ <div><h3>Dates</h3><p>Google drops old versions of busy docs. Late nights, streaks and busiest days use the versions that are left, so treat them as "at least".</p></div>
+ <div><h3>Words</h3><p>We compare each old version Google will release with the next one, up to 30 per doc. Moved passages don't count as rewrites. Anything typed and erased between two versions is invisible, so real totals are usually higher. Pasted text counts as written.</p></div>
+ <div><h3>Your essays</h3><p>Only the docs you pick are opened. Nothing is uploaded. This browser remembers which docs and names you picked so you can come back, but never your text or results.</p></div>
+</div></section>
+<footer class="band"><div class="in"><p>Admission Unwrapped is an independent student project. It isn't affiliated with Google, Spotify or any college. <a href="/privacy" style="color:inherit">Privacy policy</a></p><button id="go2">Connect Google Drive</button></div></footer>
+
+<style>
+dialog{border:0;padding:0;color:var(--ink)}dialog::backdrop{background:#16123ad9}
+#cx{width:min(620px,calc(100vw - 24px));max-height:calc(100% - 24px);background:#fff;border-radius:8px;overflow:auto}
+#cx>div{padding:26px clamp(18px,4vw,34px) 30px}#cx h2{font-size:28px;margin-bottom:10px}#cx p{margin-bottom:16px}
+.acts{position:absolute;z-index:3;top:20px;left:max(8px,2vw);display:flex}
+#toast{position:absolute;z-index:4;margin:0;bottom:112px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:#fff;color:#16123a;box-shadow:0 0 0 2px #16123a;border-radius:6px;padding:10px 14px;font-weight:600;font-size:15px}#toast:empty{display:none}
+.sb{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 10px;border:0;background:none;color:inherit}.sb svg,.lk svg{width:22px;height:22px;flex:none}
+#sh{width:min(440px,calc(100vw - 24px));max-height:calc(100% - 24px);background:#fff;border-radius:8px;overflow:auto;padding:22px}#sh h2{font-size:26px}#sh canvas{display:block;height:min(50vh,480px);width:auto;max-width:100%;margin:14px auto;box-shadow:0 0 0 2px #16123a}#sh .x{float:right;width:48px;min-height:48px;margin:-12px -12px 0 0;padding:0;border:0;background:none;color:#16123a;font:400 34px/1 Figtree,sans-serif}#sh p{min-height:26px;margin-top:10px}
+#cx .x{float:right;margin:-12px -12px 4px 8px}
+#cx input[type=search]{width:100%;min-height:48px;font:16px Figtree,sans-serif;padding:10px 14px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}
+.pick{list-style:none;padding:0;margin:14px 0;max-height:320px;overflow:auto;border-block:2px solid var(--ink)}
+.pick label{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 6px;border-bottom:1px solid #16123a22;cursor:pointer;overflow-wrap:anywhere}.pick small{margin-left:auto;white-space:nowrap;color:#5a5678;font-size:14px}
+.pick input{width:22px;height:22px;flex:none;accent-color:var(--blue)}
+.tips{margin:0 0 16px;padding-left:20px}.tips li{margin-bottom:8px}kbd{font:700 14px Figtree,sans-serif;border:2px solid #16123a;border-radius:5px;padding:1px 6px;white-space:nowrap}.tip{font-size:15px}
+.bar{height:14px;background:#16123a1f;margin:14px 0}.bar i{display:block;height:100%;background:var(--blue);width:0}
+</style>
+<dialog id="cx" aria-label="Connect your docs"><div id="cxb"></div></dialog>
+
+<style>
+#pl{width:100vw;height:100vh;height:100dvh;margin:0;max-width:none;max-height:none;background:var(--ink);overflow:hidden}
+#pl[open]{display:block}
+.track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.track::-webkit-scrollbar{display:none}
+.st{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:var(--b);color:var(--c);padding:66px 0 var(--ct,96px)}
+.sc{height:100%;overflow-y:auto;display:flex;padding:6px max(20px,5vw) 20px}
+.sc>div{width:100%;max-width:540px;margin:auto;display:grid;gap:18px}
+.yel{--b:#ffe14a;--c:#16123a;--k:#ff5a8a}.pink{--b:#ff5a8a;--c:#16123a;--k:#ffe14a}.blue{--b:#2b4bff;--c:#fff;--k:#ffe14a}.ink{--b:#16123a;--c:#fff;--k:#ff5a8a}.org{--b:#ff7a2f;--c:#16123a;--k:#fff}.wht{--b:#fff;--c:#16123a;--k:#2b4bff}
+.st h2{font-size:clamp(27px,7vw,42px)}.st p{font-size:18px;line-height:1.45}
+.big{white-space:nowrap;font-weight:900;font-size:90px;line-height:.95;width:max-content;font-variant-numeric:tabular-nums}
+.ov{overflow-wrap:anywhere}
+.note{background:#fff;color:#16123a;padding:14px 16px;border-radius:2px 12px 12px 12px;box-shadow:0 0 0 2px #16123a;font-size:16px!important;max-width:none}
+.note b{display:block;font-size:14px}
+.prog{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;gap:4px;padding:12px max(16px,3vw) 0;color:var(--pc,#16123a)}.prog i{flex:1;height:4px;background:currentColor;opacity:.25;border-radius:2px}.prog i.on{opacity:1}
+.ctl{position:absolute;bottom:0;left:0;right:0;z-index:2;padding:12px max(16px,3vw) max(18px,env(safe-area-inset-bottom));display:flex;align-items:center;min-height:96px;pointer-events:none}.ctl button{pointer-events:auto;box-shadow:0 0 0 2px #fff}
+#nx{position:absolute;left:50%;transform:translateX(-50%);width:clamp(96px,calc(100vw - 244px),300px);min-height:64px;padding:8px;font-size:21px}
+.mk{margin-left:auto;font:600 13px/1.25 Figtree,sans-serif;text-align:right;opacity:.85}.mk b{display:block;white-space:nowrap}
+.cl{position:absolute;z-index:3;top:20px;right:max(8px,2vw)}
+.cl,#cx .x{width:48px;min-height:48px;padding:0;border:0;background:none;color:inherit;font:400 34px/1 Figtree,sans-serif}#cx .x{color:var(--ink)}
+.bars{display:grid;gap:12px;list-style:none;margin:0;padding:0}.bars summary{cursor:pointer;list-style:none;display:grid;gap:5px;min-height:44px}.bars summary::-webkit-details-marker{display:none}
+.bars .l{display:flex;justify-content:space-between;gap:14px;font-weight:700}.bars .l span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars u{display:block;height:22px;background:var(--k);width:var(--w);transform-origin:left}
+.seen .bars u{animation:gr .7s cubic-bezier(.2,.8,.2,1)}@keyframes gr{from{transform:scaleX(0)}}
+.rc{font-size:15px;background:#fff;color:#16123a;margin-top:8px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;border-bottom:4px dotted var(--b)}.rc b{text-align:right}
+.opts{display:grid;gap:10px}.opts button{background:#fff;color:#16123a;text-align:left;overflow-wrap:anywhere}.opts .ok{background:#ffe14a}.opts .no{opacity:.55;text-decoration:line-through}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:600 12px Figtree,sans-serif;fill:currentColor}
+.cal{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px;justify-content:start}.cal i{width:clamp(7px,2vw,14px);aspect-ratio:1;background:currentColor;opacity:.13}.cal i[data-v]{background:var(--k);opacity:var(--o)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.cd{background:#fff;color:#16123a;border:2px solid #16123a;border-radius:8px;padding:12px;display:grid;gap:8px;align-content:start}
+.cd .av{height:96px;background:var(--a);display:grid;place-items:center;font:900 52px/1 Anybody,sans-serif;font-stretch:140%}.cd b{overflow-wrap:anywhere;line-height:1.2}.cd small{font-size:14px;line-height:1.35}
+@media(max-width:480px){.cards{grid-template-columns:minmax(0,1fr)}.cd{grid-template-columns:76px minmax(0,1fr);column-gap:14px;row-gap:3px;align-items:start}.cd .av{grid-row:1/span 4;height:100%;min-height:76px;font-size:38px}.st .rc{font-size:16px}}
+@media(max-height:480px){.sc{padding-bottom:12px}.ctl{min-height:64px;padding-block:6px}#nx{min-height:48px}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}.grid div{padding-right:0}.grid dd{font-size:20px}footer .in{padding-bottom:34px}}
+.book{width:min(300px,78%);aspect-ratio:2/3;max-height:52vh;margin:auto;background:#ff5a8a;color:#16123a;padding:26px 22px 22px 36px;display:flex;flex-direction:column;justify-content:space-between;position:relative;box-shadow:10px 10px 0 #0c0926}
+.book::before{content:"";position:absolute;inset:0 auto 0 0;width:16px;background:#d93c6c}.book h3{font-size:clamp(22px,6vw,30px);overflow-wrap:anywhere}.book span{font-weight:700}
+.st canvas{width:auto;max-width:100%;max-height:42vh;margin:auto;display:block;box-shadow:0 0 0 2px #16123a}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid #16123a;border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;background:#fff;color:#16123a;padding:8px 4px}.seg button+button{border-left:2px solid #16123a}.seg button[aria-pressed=true]{background:#16123a;color:#fff}.seg button:focus-visible{outline-offset:-5px}
+.st textarea{width:100%;min-height:84px;font:16px Figtree,sans-serif;padding:12px;border:2px solid #16123a;border-radius:6px;background:#fff;color:#16123a}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{flex:none;width:22px;height:22px;accent-color:#2b4bff}
+.ttl{background:#fff;color:#16123a;padding:14px 16px;border:2px solid #16123a;font-size:clamp(20px,5.4vw,28px)}.four{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}.four div{border-top:2px solid;padding-top:8px}.four dt{font-size:15px}.four dd{margin:0;font:800 24px/1.2 Anybody,sans-serif}
+.kc{display:flex;height:54px;border:2px solid #16123a;background:#fff}.kc i{background:repeating-linear-gradient(135deg,#16123a 0 6px,#ffe14a 6px 14px);border-right:2px solid #16123a}
+.kl{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.aw{display:grid;grid-template-columns:1fr auto;gap:8px 14px;border-top:2px solid;padding-top:12px}.aw b{text-align:right;overflow-wrap:anywhere}
+</style>
+<dialog id="sh" aria-label="Share this card"><button class="x" id="shx" aria-label="Close">×</button><h2>Share this card</h2><canvas id="shc" width="1080" height="1920" role="img" aria-label="Preview of the image you will share"></canvas><label class="chk"><input type="checkbox" id="shp" checked> Hide doc names, people and comments</label><div class="row"><button id="shg">Share</button><button id="shs" class="alt">Save image</button><button id="shl" class="alt">Copy site link</button></div><p id="shm" aria-live="polite"></p></dialog>
+<dialog id="pl" aria-label="Your season"><div class="prog" id="pg" aria-hidden="true"></div><button class="cl" id="px" aria-label="Close">×</button><div class="acts" id="ac"><button class="sb" id="sb"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share</button><button class="sb" id="sd"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>Save</button></div><p id="toast" role="status"></p><div class="track" id="tr" tabindex="0"></div><div class="ctl" id="ct"><button id="pv" class="alt">Back</button><button id="nx">Next</button><span class="mk" id="mk">Made by <b>Yiguo Zhang</b></span></div></dialog>
+<style>.wm{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));pointer-events:none;box-shadow:0 0 0 2px #fff}</style>
+<div class="flag wm" style="--f:#16123a;--ft:#fff">Made by Yiguo Zhang</div>
+
+<script>
+/* ===== To let anyone connect Google Drive on your own domain, fill these in. See SETUP.md ===== */
+const CONFIG = { clientId: "", apiKey: "", projectNumber: "" };
+</script>
+<script>
+/* ---------- counting: pure functions, no page access ---------- */
+const RATE = 20;                       // changes per estimated minute
+const DAY = 864e5;
+const STOP = new Set("the a an and or but if of to in on at for from with by as is are was were be been being it its this that these those i me my we our you your he she him her his they them their not no so do did does have has had can could would will just than then there here what when which who how all one about into out up down over more some any also like because through too very only even while where after before other got get dont didnt im ive its thats was".split(" "));
+const words = t => (t.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) || []);
+const cleanText = t => t.replace(/<\/?[a-z_]*comment[a-z_]*\b[^>]*>/gi, "").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\]\([^)]*\)/g, "]").replace(/<https?:[^>]*>/g, " ").replace(/^\[[a-z0-9]+\]: .*$/gm, "");
+// Google's plain-text export puts [a], [b] markers in the text and prints every comment after it.
+const cleanExport = t => { t = t.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n"); const m = [...t.matchAll(/^\[a\]/gm)].pop(); if (!m || t.indexOf("[a]") === m.index) return t; return t.slice(0, m.index).replace(/\[[a-z]{1,3}\]/g, ""); };
+const tokens = t => words(t).map(w => w.toLowerCase().replace(/’/g, "'"));
+
+// Which words of a are missing from b, and which words of b are new. Returns two arrays of flags.
+function diffWords(a, b) {
+  const del = new Uint8Array(a.length), add = new Uint8Array(b.length);
+  const go = (a0, a1, b0, b1) => {
+    while (a0 < a1 && b0 < b1 && a[a0] === b[b0]) { a0++; b0++; }
+    while (a0 < a1 && b0 < b1 && a[a1 - 1] === b[b1 - 1]) { a1--; b1--; }
+    const n = a1 - a0, m = b1 - b0;
+    if (!n || !m) { del.fill(1, a0, a1); add.fill(1, b0, b1); return; }
+    if (n * m <= 2e6) { // exact: longest common subsequence
+      const W = m + 1, L = new Uint16Array((n + 1) * W);
+      for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i * W + j] = a[a0 + i] === b[b0 + j] ? L[(i + 1) * W + j + 1] + 1 : Math.max(L[(i + 1) * W + j], L[i * W + j + 1]);
+      let i = 0, j = 0;
+      while (i < n && j < m) { if (a[a0 + i] === b[b0 + j]) { i++; j++; } else if (L[(i + 1) * W + j] >= L[i * W + j + 1]) del[a0 + i++] = 1; else add[b0 + j++] = 1; }
+      del.fill(1, a0 + i, a1); add.fill(1, b0 + j, b1); return;
+    }
+    // long stretch: line up four-word phrases that appear exactly once on each side, then solve the gaps
+    const K = 4, idx = (x, s, e) => { const o = new Map(); for (let i = s; i + K <= e; i++) { const k = x.slice(i, i + K).join(" "); o.set(k, o.has(k) ? -1 : i); } return o; };
+    const A = idx(a, a0, a1), B = idx(b, b0, b1), pairs = []; for (const [k, i] of A) { const j = B.get(k); if (i >= 0 && j >= 0) pairs.push([i, j]); }
+    const tails = [], from = Array(pairs.length); pairs.forEach((p, q) => { let lo = 0, hi = tails.length; while (lo < hi) { const c = (lo + hi) >> 1; if (pairs[tails[c]][1] < p[1]) lo = c + 1; else hi = c; } from[q] = lo ? tails[lo - 1] : -1; tails[lo] = q; });
+    if (!tails.length) { del.fill(1, a0, a1); add.fill(1, b0, b1); return; }
+    const chain = []; for (let q = tails[tails.length - 1]; q >= 0; q = from[q]) chain.push(pairs[q]); chain.reverse();
+    let pa = a0, pb = b0; for (const [i, j] of chain) { if (i < pa || j < pb) continue; go(pa, i, pb, j); pa = i + 1; pb = j + 1; } go(pa, a1, pb, b1);
+  };
+  go(0, a.length, 0, b.length); return { del, add };
+}
+function compare(a, b) {
+  const { del, add } = diffWords(a, b), K = 8, runs = (x, f) => { const o = new Map(); let r = 0; for (let i = 0; i < x.length; i++) { r = f[i] ? r + 1 : 0; if (r >= K) { const k = x.slice(i - K + 1, i + 1).join(" "); (o.get(k) || o.set(k, []).get(k)).push(i - K + 1); } } return o; };
+  // eight or more identical words cut in one place and added in another are a move, not a rewrite
+  const A = runs(a, del), B = runs(b, add), cover = (P, Q, n) => { const c = new Uint8Array(n); for (const [k, at] of P) if (Q.has(k)) for (const i of at) c.fill(1, i, i + K); return c.reduce((s, x) => s + x, 0); };
+  const moved = Math.min(cover(A, B, a.length), cover(B, A, b.length)), sum = f => f.reduce((s, x) => s + x, 0);
+  return { added: sum(add) - moved, deleted: sum(del) - moved };
+}
+// states: [{ t, tok }] oldest first. Always true: written - deleted = words in the last state.
+function tally(states) {
+  let written = states[0].tok.length, deleted = 0, big = null;
+  for (let i = 1; i < states.length; i++) { const c = compare(states[i - 1].tok, states[i].tok); written += c.added; deleted += c.deleted; if (c.deleted && (!big || c.deleted > big.n)) big = { n: c.deleted, t: states[i].t }; }
+  return { written, deleted, big, versions: states.length };
+}
+const freq = list => { const m = {}; for (let w of list) { w = w.toLowerCase().replace(/’/g, "'"); if (w.length > 2 && !STOP.has(w.replace(/'/g, "")) && !/^\d+$/.test(w)) m[w] = (m[w] || 0) + 1; } return m; };
+const topOf = m => Object.entries(m).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+const dkey = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const dnum = k => { const [y, m, d] = k.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / DAY); };
+
+// A username such as "jrivera22" and "Jo Rivera" are treated as one person when exactly one full name fits.
+function aliases(names) {
+  const full = names.filter(n => /\s/.test(n)), map = {};
+  for (const n of names) {
+    map[n] = n; if (/\s/.test(n)) continue;
+    const l = n.toLowerCase(), hit = full.filter(f => { const p = f.toLowerCase().split(/[\s-]+/); const z = p[p.length - 1]; return z.length > 2 && l.includes(z) && l[0] === p[0][0]; });
+    if (hit.length === 1) map[n] = hit[0];
+  }
+  return map;
+}
+const namesIn = docs => { const m = {}; for (const d of docs) { d.revs.forEach(r => r.who && (m[r.who] = (m[r.who] || 0) + 3)); d.comments.forEach(c => [c, ...c.replies].forEach(x => x.who && (m[x.who] = (m[x.who] || 0) + 1))); } return m; };
+
+function analyze(input, meNames) {
+  const me = new Set(meNames), al = aliases(Object.keys(namesIn(input)));
+  const isMe = x => x.me === true || me.has(x.who) || me.has(al[x.who]);
+  const who = x => isMe(x) ? "You" : (al[x.who] || x.who || "Someone");
+  const people = {}, P = n => people[n] || (people[n] = { name: n, changes: 0, comments: 0, words: [], docs: new Set(), texts: [] });
+  const hours = Array(24).fill(0), week = Array(7).fill(0), days = {}, daysAll = {}, wf = {}, events = [];
+  let minutes = 0, dated = 0, unseen = 0, first = null, late = null, burst = null, resolved = 0, threads = 0, replies = 0;
+  const docs = input.map(d => {
+    const o = { title: d.title || "Untitled document", url: d.url, words: d.words || 0, changes: 0, versions: d.revs.length, comments: 0, minutes: 0, days: new Set(), people: new Set(), hist: d.hist || null, created: +new Date(d.created) || 0 };
+    const f = d.freq || (d.text ? freq(words(d.text)) : {}); for (const k in f) wf[k] = (wf[k] || 0) + f[k];
+    const revs = d.revs.map(r => ({ ...r, t: +new Date(r.t), n: Number(r.n) })).sort((a, b) => a.t - b.t);
+    const counted = revs.length > 0 && revs.every((r, i) => Number.isInteger(r.n) && (!i || r.n >= revs[i - 1].n));
+    if (!o.created) o.created = revs.length ? revs[0].t : 0;
+    let pn = 0, pt = o.created;
+    revs.forEach((r, i) => {
+      const c = counted ? r.n - pn : 1, gap = Math.max(0, (r.t - pt) / 6e4), min = Math.min(gap, c / RATE);
+      const hidden = counted && i === 0 && r.n > 50 && r.t - o.created > DAY; // older versions are gone
+      o.changes += c; pn = r.n; pt = r.t;
+      if (hidden) { unseen += c; o.minutes += min; minutes += min; return; }
+      if (!c) return;
+      const p = P(who(r)); p.changes += c; p.docs.add(o.title); o.people.add(p.name);
+      const k = dkey(r.t); daysAll[k] = (daysAll[k] || 0) + c;
+      events.push({ t: r.t, c, doc: o });
+      if (!isMe(r)) return;
+      o.minutes += min; minutes += min; dated += min; o.days.add(k); days[k] = (days[k] || 0) + c;
+      const dt = new Date(r.t), h = dt.getHours(); hours[h] += c; week[dt.getDay()] += c;
+      const lateness = (h * 60 + dt.getMinutes() + 1440 - 300) % 1440; // minutes past 5 a.m.
+      if (!late || lateness > late.v) late = { v: lateness, t: r.t, title: o.title };
+      if (!burst || c > burst.c) burst = { c, t: r.t, title: o.title, gap };
+    });
+    for (const c of d.comments) {
+      threads++; if (c.resolved) resolved++;
+      [c, ...c.replies].forEach((x, i) => { const p = P(who(x)); p.comments++; p.docs.add(o.title); if (x.text) { p.texts.push(x.text.trim()); p.words.push(...words(x.text)); } o.comments++; if (i) replies++; o.people.add(p.name); });
+    }
+    if (o.created && (!first || o.created < first.t)) first = { t: o.created, title: o.title };
+    o.last = revs.length ? revs[revs.length - 1].t : o.created;
+    return o;
+  }).sort((a, b) => b.changes - a.changes);
+  const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+  const changes = sum(docs, d => d.changes), mine = people.You ? people.You.changes : 0, tw = sum(docs, d => d.words);
+  const dk = Object.keys(days).sort(); let streak = 0, run = 0, prev = null;
+  for (const k of dk) { run = prev !== null && dnum(k) - prev === 1 ? run + 1 : 1; prev = dnum(k); streak = Math.max(streak, run); }
+  const nights = new Set(); 
+  input.forEach(d => d.revs.forEach(r => { const h = new Date(r.t).getHours(); if (h < 5 && isMe(r)) nights.add(dkey(r.t)); }));
+  const others = Object.values(people).filter(p => p.name !== "You").map(p => {
+    const t = topOf(freq(p.words))[0], same = topOf(p.texts.reduce((m, x) => { const k = x.toLowerCase().replace(/[.!]+$/, ""); if (k) m[k] = (m[k] || 0) + 1; return m; }, {}))[0];
+    return { ...p, docs: p.docs.size, topWord: t && t[1] > 1 ? t : null, phrase: same && same[1] > 1 ? same : null, short: p.texts.filter(Boolean).sort((a, b) => a.length - b.length)[0] };
+  }).sort((a, b) => (b.changes + b.comments * 20) - (a.changes + a.comments * 20)); // a comment weighs as much as a minute of editing
+  const hs = hours.reduce((a, b) => a + b, 0) || 1, nightShare = [23, 0, 1, 2, 3, 4].reduce((s, h) => s + hours[h], 0) / hs, dawn = [5, 6, 7, 8].reduce((s, h) => s + hours[h], 0) / hs;
+  const best = topOf(days), top3 = best.slice(0, 3).reduce((s, x) => s + x[1], 0) / hs, oc = sum(others, p => p.changes), otherShare = oc / ((oc + mine) || 1), perWord = tw ? changes / tw : 0;
+  const pct = x => Math.round(x * 100) + "%";
+  const type = !hs ? null :
+    nightShare >= .35 ? ["The Night Shift", pct(nightShare) + " of your changes landed between 11 p.m. and 5 a.m."] :
+    otherShare >= .3 ? ["The Committee", "Other people made " + pct(otherShare) + " of the dated changes to your docs."] :
+    top3 >= .5 && dk.length > 5 ? ["The Sprinter", pct(top3) + " of your changes happened on just three days."] :
+    dawn >= .3 ? ["The Early Draft", pct(dawn) + " of your changes landed between 5 and 9 a.m."] :
+    perWord >= 6 ? ["The Polisher", "Every word still on the page took " + perWord.toFixed(1) + " changes."] :
+    ["The Regular", "You showed up on " + dk.length + " different days, with no single day running the show."];
+  // running totals for the race
+  events.sort((a, b) => a.t - b.t); const race = { labels: [], docs: docs.slice(0, 5), rank: [] };
+  if (events.length && docs.length > 1) {
+    const a = events[0].t, z = events[events.length - 1].t, monthly = z - a > 75 * DAY, ends = []; let d = new Date(a);
+    if (monthly) { d = new Date(d.getFullYear(), d.getMonth() + 1, 1); while (true) { ends.push([+d, new Date(+d - 1).toLocaleDateString("en-US", { month: "short" })]); if (+d > z) break; d = new Date(d.getFullYear(), d.getMonth() + 1, 1); } }
+    else { const step = Math.max(DAY, Math.ceil((z - a + 1) / 6)); for (let i = 1; i <= 6; i++) { ends.push([a + step * i, new Date(Math.min(z, a + step * i - 1)).toLocaleDateString("en-US", { month: "short", day: "numeric" })]); } }
+    const tot = new Map(race.docs.map(x => [x, 0])); let i = 0;
+    for (const [e, l] of ends) { while (i < events.length && events[i].t < e) { const x = events[i++]; if (tot.has(x.doc)) tot.set(x.doc, tot.get(x.doc) + x.c); }
+      const s = race.docs.filter(x => tot.get(x) > 0).sort((p, q) => tot.get(q) - tot.get(p) || race.docs.indexOf(p) - race.docs.indexOf(q)); race.labels.push(l); race.rank.push(race.docs.map(x => s.indexOf(x))); }
+  }
+  const hd = docs.filter(d => d.hist && d.hist.written), hb = hd.filter(d => d.hist.big).sort((a, b) => b.hist.big.n - a.hist.big.n)[0];
+  const hist = hd.length ? { docs: hd.length, written: sum(hd, d => d.hist.written), deleted: sum(hd, d => d.hist.deleted), big: hb ? { ...hb.hist.big, title: hb.title } : null } : null;
+  const cm = sum(docs, d => d.comments), mineC = people.You ? people.You.comments : 0;
+  return { hist, docs, changes, mine, unseen, minutes, perDay: dk.length ? dated / dk.length : 0, versions: sum(docs, d => d.versions), words: tw, perWord, days, activeDays: dk.length, streak, nights: nights.size, hours, week, best, late, burst, first, others, otherShare, comments: cm, received: cm - mineC, mineC, threads, resolved, replies, topWords: topOf(wf).slice(0, 5), nightShare, type, race, last: Math.max(...docs.map(d => d.last)) };
+}
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const N = n => Math.round(n).toLocaleString("en-US"), S = (n, w, p) => N(n) + " " + (Math.round(n) === 1 ? w : p || w + "s"), cut = (s, n) => s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s;
+const D = t => new Date(t).toLocaleDateString("en-US", { month: "long", day: "numeric" }), T = t => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const Dk = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); };
+const dur = m => m >= 90 ? S(m / 60, "hour") : S(Math.max(1, m), "minute"), WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---------- invented sample ---------- */
+function sample() {
+  let s = 41; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, at = (m, d, hh, mm) => +new Date(2026, m - 1, d, hh, mm);
+  const doc = (title, a, b, sess, w, share, cs) => {
+    const created = at(...a), end = at(...b), revs = [{ n: 1, t: created, who: "Sam Okafor" }]; let n = 1;
+    for (let i = 1; i <= sess; i++) { const day = new Date(created + (end - created) * Math.pow(i / sess, .8)), late = R() < .4; day.setHours(late ? 0 + Math.floor(R() * 3) : 15 + Math.floor(R() * 9), Math.floor(R() * 60)); const t = Math.max(+day, revs[revs.length - 1].t + 36e5); const other = R() < share; n += Math.round((other ? 30 : 90) + R() * R() * (other ? 160 : 900)); revs.push({ n, t, who: other ? (R() < .7 ? "Ms. Alvarez" : R() < .6 ? "Dad" : "Theo Lin") : "Sam Okafor" }); }
+    return { title, created, revs, words: w, comments: cs.map((c, i) => ({ who: c[0], text: c[1], t: created + (end - created) * (i + 1) / (cs.length + 1), resolved: !!c[2], replies: c[3] ? [{ who: "Sam Okafor", text: c[3] }] : [] })), freq: {} };
+  };
+  const A = "Ms. Alvarez", M = "Dad", L = "Theo Lin";
+  const d = [
+    doc("common app FINAL final v7", [8, 3, 22, 14], [12, 22, 23, 40], 46, 648, .16, [[A, "Show, don't tell", 1, "how"], [A, "Love this"], [A, "Where is the turn?"], [M, "You were six, not seven"], [A, "Cut"], [A, "Cut", 1], [L, "bro this is actually good"], [A, "Specific detail here?", 1, "added the rice cooker"], [A, "Cut"], [M, "Mention robotics"]]),
+    doc("why us (long one)", [9, 12, 16, 5], [12, 26, 1, 10], 27, 402, .14, [[A, "Any school could go here"], [A, "Specific professor?", 1], [L, "why us? why not"], [A, "Love this"]]),
+    doc("personal insight questions", [10, 1, 17, 30], [11, 29, 23, 0], 22, 1391, .12, [[A, "Cut"], [A, "Which question is this?"]]),
+    doc("activities list", [8, 20, 19, 0], [12, 15, 21, 0], 15, 338, .2, [[M, "Mention robotics"], [M, "Did you mention robotics", 0, "YES DAD"]]),
+    doc("roommate essay", [11, 8, 20, 0], [12, 24, 22, 0], 13, 249, .05, [[L, "i am the roommate"], [A, "Love this"]]),
+    doc("community essay (recycled)", [10, 15, 20, 0], [12, 20, 20, 0], 9, 297, .1, [[A, "This still names the other school", 1, "oh no"]]),
+    doc("extracurricular 150 words", [11, 20, 21, 0], [12, 18, 22, 0], 7, 150, .1, [[A, "Cut"]]),
+    doc("ideas DO NOT USE", [7, 28, 21, 47], [10, 2, 23, 0], 8, 912, 0, [])
+  ];
+  [3.1, 3.8, 1.9, 1.6, 2.9, 1.4, 2.2, 1.1].forEach((k, i) => { const w = d[i].words, wr = Math.round(w * k), v = d[i].revs; d[i].hist = { written: wr, deleted: wr - w, versions: Math.min(30, v.length), big: { n: Math.round((wr - w) * .34), t: v[Math.floor(v.length * .7)].t } }; });
+  d[0].freq = { rice: 14, grandmother: 11, cooker: 9, kitchen: 7, quiet: 5 }; return d;
+}
+
+/* ---------- main page ---------- */
+let X, isSample = true, histNote = "";
+function page() {
+  $("src").textContent = isSample ? "Sample data, invented for this page" : "From the " + S(X.docs.length, "doc") + " you picked";
+  const x = X, t = x.others[0], wd = x.week.indexOf(Math.max(...x.week)), hr = x.hours.indexOf(Math.max(...x.hours)), topC = [...x.others].sort((a, b) => b.comments - a.comments)[0], hn = v => new Date(2026, 0, 1, v).toLocaleTimeString("en-US", { hour: "numeric" });
+  const longest = [...x.docs].sort((a, b) => b.words - a.words)[0], span = Math.max(1, Math.round((x.last - x.first.t) / DAY));
+  const li = [["Total changes", N(x.changes)], ["Time writing, estimated", dur(x.minutes)], ["Time per writing day, estimated", x.activeDays ? dur(x.perDay) : "None"], ["Most edited doc", h(x.docs[0].title), N(x.docs[0].changes) + " changes"], ["Docs", N(x.docs.length)], ["Saved versions Google kept", N(x.versions)],
+    ["Words on the page", N(x.words), "about " + S(Math.max(1, x.words / 500), "single-spaced page")], ["Changes per surviving word", x.words ? x.perWord.toFixed(1) : "None"], ...(x.hist ? [["Words written", N(x.hist.written), x.hist.docs < x.docs.length ? "in the " + S(x.hist.docs, "doc") + " with old versions" : "across the versions we compared"], ["Words deleted", N(x.hist.deleted), Math.round(100 * x.hist.deleted / x.hist.written) + "% of everything written"], ...(x.hist.big ? [["Biggest cut", S(x.hist.big.n, "word"), h(cut(x.hist.big.title, 40)) + ", " + D(x.hist.big.t)]] : [])] : [["Words written and deleted", "Not available", h(histNote)]]), ["Longest doc", h(longest.title), S(longest.words, "word")], ["Favorite word", x.topWords[0] ? h(x.topWords[0][0]) : "None", x.topWords[0] ? "used " + S(x.topWords[0][1], "time") : ""],
+    ["Days you wrote", N(x.activeDays), "at least"], ["Longest streak", S(x.streak, "day")], ["Nights past midnight", N(x.nights), "at least"], ["Latest finish", x.late ? T(x.late.t) : "None", x.late ? D(x.late.t) : ""], ["Busiest day", x.best[0] ? Dk(x.best[0][0]) : "None", x.best[0] ? N(x.best[0][1]) + " changes" : ""], ["Busiest weekday", x.activeDays ? WD[wd] : "None"], ["Busiest hour", x.activeDays ? hn(hr) : "None"], ["Biggest burst", x.burst ? N(x.burst.c) + " changes" : "None", x.burst ? "between two saved versions" : ""],
+    ["Top contributor besides you", t ? h(t.name) : "Nobody", t ? S(t.changes, "change") + ", " + S(t.comments, "comment") : ""], ["People involved", N(x.others.length + 1)], ["Changes by other people", Math.round(x.otherShare * 100) + "%", "of changes with a name on them"], ["Comments and replies", N(x.comments), S(x.received, "comment") + " from others"], ["Top commenter", topC && topC.comments ? h(topC.name) : "Nobody", topC && topC.comments ? S(topC.comments, "comment") : ""], ["Threads resolved", x.threads ? N(x.resolved) + " of " + N(x.threads) : "None"],
+    ["First doc started", D(x.first.t), h(x.first.title)], ["Season length", S(span, "day")], ["Writer type", x.type[0]]];
+  $("all").innerHTML = li.map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}${c ? `<small>${c}</small>` : ""}</dd></div>`).join("");
+  $("docs").innerHTML = `<thead><tr><th>Doc</th><th>Changes</th><th>Est. time</th><th>Words</th>${x.hist ? "<th>Written</th><th>Deleted</th>" : ""}<th>Comments</th><th>People</th><th>Days you wrote</th></tr></thead><tbody>` + x.docs.map(d => `<tr><td>${h(d.title)}</td><td>${N(d.changes)}</td><td>${dur(d.minutes)}</td><td>${N(d.words)}</td>${x.hist ? `<td>${d.hist ? N(d.hist.written) : "n/a"}</td><td>${d.hist ? N(d.hist.deleted) : "n/a"}</td>` : ""}<td>${N(d.comments)}</td><td>${d.people.size}</td><td>${d.days.size}</td></tr>`).join("") + "</tbody>";
+}
+
+/* ---------- the story ---------- */
+const COL = ["#ffe14a", "#ff5a8a", "#2b4bff", "#ff7a2f", "#fff"];
+function clock(x) {
+  const m = Math.max(...x.hours) || 1; let o = "";
+  for (let i = 0; i < 24; i++) { const a = (i / 24) * 2 * Math.PI - Math.PI / 2, r = 46, l = 8 + 72 * x.hours[i] / m, c = Math.cos(a), s = Math.sin(a), nt = i >= 23 || i < 5; o += `<line x1="${150 + r * c}" y1="${150 + r * s}" x2="${150 + (r + l) * c}" y2="${150 + (r + l) * s}" stroke="${nt ? "#ff5a8a" : "#fff"}" stroke-width="11" opacity="${x.hours[i] ? 1 : .25}"/>`; }
+  return `<svg viewBox="0 0 300 300" style="max-width:300px;margin:auto" role="img" aria-label="Changes by hour of the day"><g>${o}</g><text x="150" y="8" text-anchor="middle">midnight</text><text x="150" y="299" text-anchor="middle">noon</text><text x="297" y="154" text-anchor="end">6 a.m.</text><text x="3" y="154">6 p.m.</text></svg>`;
+}
+function raceSvg(r, label = d => cut(d.title, 17)) {
+  const n = r.labels.length, X0 = 12, X1 = 230, xx = i => n > 1 ? X0 + (X1 - X0) * i / (n - 1) : X1, yy = k => 20 + k * 46; let o = "";
+  r.docs.forEach((d, j) => { const p = r.rank.map((a, i) => [i, a[j]]).filter(q => q[1] >= 0), c = COL[j]; if (!p.length) return;
+    o += `<polyline fill="none" stroke="${c}" stroke-width="7" stroke-linejoin="round" points="${p.map(q => xx(q[0]) + "," + yy(q[1])).join(" ")}"/>` + p.map(q => `<circle cx="${xx(q[0])}" cy="${yy(q[1])}" r="6.5" fill="${c}"/>`).join("") + `<text x="${X1 + 13}" y="${yy(p[p.length - 1][1]) + 4}">${h(label(d))}</text>`; });
+  const every = Math.ceil(n / 6); r.labels.forEach((l, i) => { if ((n - 1 - i) % every === 0) o += `<text x="${xx(i)}" y="${yy(r.docs.length) - 2}" text-anchor="${i ? "middle" : "start"}">${l}</text>`; });
+  return `<svg viewBox="0 0 350 ${yy(r.docs.length) + 6}" role="img" aria-label="Rank of your top docs over time">${o}</svg>`;
+}
+function calCells(x) {
+  const ks = Object.keys(x.days).sort(); if (!ks.length) return []; const z = dnum(ks[ks.length - 1]), a = Math.max(dnum(ks[0]), z - 26 * 7), pad = ((a + 4) % 7 + 7) % 7, m = Math.max(...Object.values(x.days)), by = Object.fromEntries(ks.map(k => [dnum(k), x.days[k]])), o = [];
+  for (let i = a - pad; i <= z; i++) { const v = by[i]; o.push(v && i >= a ? .4 + .6 * Math.sqrt(v / m) : 0); } return o;
+}
+const calendar = x => `<div class="cal" role="img" aria-label="Calendar of the days you wrote, darker for more changes">${calCells(x).map(v => v ? `<i data-v style="--o:${v.toFixed(2)}"></i>` : "<i></i>").join("")}</div>`;
+const receipt = d => `<div class="rc"><span>Changes</span><b>${N(d.changes)}</b><span>Estimated time</span><b>${dur(d.minutes)}</b><span>Words now</span><b>${N(d.words)}</b>${d.hist ? `<span>Words deleted</span><b>${N(d.hist.deleted)}</b>` : ""}<span>Comments</span><b>${N(d.comments)}</b><span>Started</span><b>${D(d.created)}</b></div>`;
+const barList = (a, f, l) => { const m = Math.max(...a.map(f)) || 1; return a.map(d => `<li><details><summary><span class="l"><span>${h(d.title)}</span><span>${l(d)}</span></span><u style="--w:${Math.max(2, 100 * f(d) / m)}%"></u></summary>${receipt(d)}</details></li>`).join(""); };
+
+function stories(x) {
+  const o = [], add = (c, html, on) => o.push({ c, html, on, spec: null }), sp = f => { o[o.length - 1].spec = f; }, dn = (d, v, m = 40) => v ? cut(d.title, m) : "Doc " + (x.docs.indexOf(d) + 1), tn = (t, v) => v ? cut(t, 40) : "one of my docs", top = x.docs[0], t = x.others[0], hrs = x.minutes / 60;
+  add("yel", `<h2>You wrote for ${S(Math.max(1, Math.round((x.last - x.first.t) / DAY)), "day")}. Google kept notes.</h2><p>${S(x.docs.length, "doc")}, ${S(x.others.length + 1, "person", "people")}, ${S(x.words, "word")} still standing.</p><p class="note"><b>${isSample ? "Sample data" : "Before we start"}</b>${isSample ? "This is an invented student. Connect your Drive to see your own." : "Swipe, tap Next, or use the arrow keys."}</p>`); sp(() => [["h", `I wrote for ${S(Math.max(1, Math.round((x.last - x.first.t) / DAY)), "day")}. Google kept notes.`], ["t", `${S(x.docs.length, "doc")}, ${S(x.others.length + 1, "person", "people")}, ${S(x.words, "word")} still standing.`]]);
+  add("blue", `<h2>It started with one doc.</h2><p>${D(x.first.t)}, ${T(x.first.t)}. You opened a blank page and called it</p><h2 class="ov" style="background:#fff;color:#16123a;padding:18px">${h(x.first.title)}</h2>`); sp(v => [["h", "It started with one doc."], ["t", `${D(x.first.t)}, ${T(x.first.t)}. I opened a blank page.`], ...(v ? [["n", "I called it", cut(x.first.title, 80)]] : [])]);
+  add("ink", `<p>Since then, your docs have changed</p><div class="big fit" data-n="${x.changes}">${N(x.changes)}</div><h2>times.</h2><p>Roughly ${dur(x.minutes)} of typing${x.activeDays ? `, or ${dur(x.perDay)} for each day you showed up` : ""}.</p>${hrs >= 6 ? `<p class="note"><b>For scale</b>You could have watched ${S(Math.floor(hrs / 2), "two-hour movie")}.</p>` : ""}`); sp(() => [["t", "My college essays changed"], ["b", N(x.changes)], ["h", "times."], ["t", `Roughly ${dur(x.minutes)} of typing.`]]);
+  if (x.docs.length > 2) { const op = [x.docs[0], x.docs[1], x.docs[2]].sort((a, b) => a.title < b.title ? -1 : 1);
+    add("org", `<h2>Which doc ate your season?</h2><p>One of these changed more than any other. Take a guess.</p><div class="opts">${op.map(d => `<button data-ok="${d === top ? 1 : 0}">${h(d.title)}</button>`).join("")}</div><p class="ans" aria-live="polite"></p>`, el => el.querySelectorAll(".opts button").forEach(b => b.onclick = () => { el.querySelectorAll(".opts button").forEach(c => { c.disabled = true; c.style.opacity = c.dataset.ok === "1" ? 1 : ""; c.className = c.dataset.ok === "1" ? "ok" : "no"; }); el.querySelector(".ans").textContent = (b.dataset.ok === "1" ? "Yes. " : "Nope. ") + N(top.changes) + " changes, " + Math.round(100 * top.changes / x.changes) + "% of everything."; })); sp(v => [["h", "Which doc ate my season?"], ["b", Math.round(100 * top.changes / x.changes) + "%"], ["t", `of all the changes went into ${tn(top.title, v)}.`]]); }
+  { const d = top, f = [["Estimated time", dur(d.minutes)], ["Days you worked on it", N(d.days.size)], d.hist ? ["Words deleted", N(d.hist.deleted)] : ["Comments", N(d.comments)], ["Words now", N(d.words)]];
+    add("pink", `<h2>Your most edited essay</h2><h3 class="ov ttl">${h(cut(d.title, 90))}</h3><div class="big fit" data-n="${d.changes}">${N(d.changes)}</div><p>changes${x.docs.length > 1 ? `, or ${Math.round(100 * d.changes / x.changes)}% of your whole season` : ""}.</p><dl class="four">${f.map(q => `<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join("")}</dl>`);
+    sp(v => [["h", "My most edited essay"], ...(v ? [["n", "It's called", cut(d.title, 90)]] : []), ["b", N(d.changes)], ["t", "changes to one doc."], ...f.map(q => ["l", q[0], q[1]])]); }
+  add("yel", `<h2>Your top ${x.docs.length > 1 ? Math.min(5, x.docs.length) + " docs" : "doc"}</h2><ul class="bars">${barList(x.docs.slice(0, 5), d => d.changes, d => N(d.changes))}</ul><p>Tap a doc for its receipt.</p>`); sp(v => [["h", x.docs.length > 1 ? `My top ${Math.min(5, x.docs.length)} docs` : "My top doc"], ["r", x.docs.slice(0, 5).map(d => [dn(d, v), d.changes, N(d.changes)])]]);
+  if (x.race.labels.length > 1 && x.docs.length > 2) { const lead = x.race.rank.map(r => r.indexOf(0)), sw = lead.filter((v, i) => i && v !== lead[i - 1]).length; add("ink", `<h2>The race for first place</h2>${raceSvg(x.race)}<p>${sw ? `The lead changed hands ${sw === 1 ? "once" : sw + " times"}.` : h(cut(x.race.docs[lead[0]].title, 40)) + " led from start to finish."}</p>`); sp(v => [["h", "The race for first place"], ["s", raceSvg(x.race, d => dn(d, v, 14)), 350, 26 + 46 * x.race.docs.length]]); }
+  if (x.activeDays) {
+    add("blue", `<h2>${x.nights ? `At least ${S(x.nights, "night")} went past midnight.` : "No midnight sessions on record. Suspicious."}</h2>${clock(x)}<p>Latest finish: ${T(x.late.t)} on ${D(x.late.t)}, in ${h(cut(x.late.title, 40))}.</p>`); sp(v => [["h", x.nights ? `At least ${S(x.nights, "night")} went past midnight.` : "No midnight sessions on record."], ["s", clock(x), 300, 300], ["t", `Latest finish: ${T(x.late.t)} on ${D(x.late.t)}.`]]);
+    const b = x.best[0]; add("wht", `<h2>${Dk(b[0])} was a lot.</h2><p>${N(b[1])} changes in one day${x.best[1] ? `. Your next busiest day had ${N(x.best[1][1])}` : ""}.</p>${calendar(x)}<p>You wrote on at least ${S(x.activeDays, "day")}. Longest streak: ${S(x.streak, "day")}.</p>`); sp(() => [["h", `${Dk(b[0])} was a lot.`], ["t", `${N(b[1])} changes in one day.`], ["c"], ["t", `I wrote on at least ${S(x.activeDays, "day")}. Longest streak: ${S(x.streak, "day")}.`]]);
+  }
+  if (t) { const cl = ["#ffe14a", "#2b4bff", "#ff7a2f"]; add("pink", `<h2>${h(t.name)} is your top contributor.</h2><div class="cards">${x.others.slice(0, 3).map((p, i) => `<div class="cd" style="--a:${cl[i]}"><div class="av" style="color:${i === 1 ? "#fff" : "#16123a"}">${h(p.name.replace(/^(ms|mr|mrs|dr)\.?\s+/i, "")[0].toUpperCase())}</div><b>${h(p.name)}</b><small>${S(p.changes, "change")}<br>${S(p.comments, "comment")}</small>${p.phrase || p.short ? `<small><b>Signature move</b> “${h(cut(p.phrase ? p.phrase[0] : p.short, 48))}”${p.phrase ? ", " + p.phrase[1] + " times" : ""}</small>` : ""}</div>`).join("")}</div>`); sp(v => [["h", v ? `${t.name} is my top contributor.` : "I had help."], ["r", x.others.slice(0, 3).map((p, i) => [v ? p.name : "Helper " + (i + 1), p.changes + p.comments * 20, S(p.changes, "change") + ", " + S(p.comments, "comment")])], ...(v && t.phrase ? [["n", "Signature move", `“${cut(t.phrase[0], 60)}”, ${t.phrase[1]} times`]] : [])]); }
+  else { add("pink", `<h2>You did this alone.</h2><p>Nobody else edited or commented on these docs. The acknowledgments will be short.</p>`); sp(() => [["h", "I did this alone."], ["t", "Nobody else edited or commented on my essays."]]); }
+  if (x.comments) { const open = x.threads - x.resolved, wd = topOf(freq(x.others.flatMap(p => p.words)))[0]; add("yel", `<p>People left you</p><div class="big fit" data-n="${x.received}">${N(x.received)}</div><h2>${x.received === 1 ? "comment" : "comments"}.</h2><p>You wrote ${N(x.mineC)} back. ${N(x.resolved)} of ${S(x.threads, "thread")} ${x.resolved === 1 ? "is" : "are"} resolved.${open ? ` ${N(open)} still open.` : ""}</p>${wd && wd[1] > 1 ? `<p class="note"><b>Their favorite word</b>“${h(wd[0])}”, ${S(wd[1], "time")}.</p>` : ""}`); sp(v => [["t", "People left me"], ["b", N(x.received)], ["h", (x.received === 1 ? "comment" : "comments") + "."], ["t", `${N(x.resolved)} of ${S(x.threads, "thread")} resolved.`], ...(v && wd && wd[1] > 1 ? [["n", "Their favorite word", `“${wd[0]}”, ${S(wd[1], "time")}`]] : [])]); }
+  if (x.words) { add("org", `<p>Still on the page</p><div class="big fit" data-n="${x.words}">${N(x.words)}</div><h2>words.</h2><p>Each one took ${x.perWord.toFixed(1)} changes to survive.</p>${x.topWords[0] ? `<p class="note"><b>Your favorite word</b>“${h(x.topWords[0][0])}”, ${S(x.topWords[0][1], "time")}.</p>` : ""}`); sp(() => [["t", "Still on the page"], ["b", N(x.words)], ["h", "words."], ["t", `Each one took ${x.perWord.toFixed(1)} changes to survive.`]]); }
+  if (x.hist && x.hist.deleted) { const q = x.hist, pc = Math.round(100 * q.deleted / q.written); add("pink", `<p>You deleted about</p><div class="big fit" data-n="${q.deleted}">${N(q.deleted)}</div><h2>${q.deleted === 1 ? "word" : "words"}.</h2><div><div class="kc" role="img" aria-label="${pc}% deleted, ${100 - pc}% kept"><i style="width:${pc}%"></i></div><div class="kl"><span>${pc}% cut</span><span>${100 - pc}% kept</span></div></div><p>${N(q.written)} were written across ${q.docs === 1 ? "this doc" : "these " + S(q.docs, "doc")}.</p>${q.big ? `<p class="note"><b>Biggest cut</b>${S(q.big.n, "word")} from ${h(cut(q.big.title, 40))}, gone by ${D(q.big.t)}.</p>` : ""}`); sp(v => [["t", "I deleted about"], ["b", N(q.deleted)], ["h", (q.deleted === 1 ? "word" : "words") + "."], ["k", pc], ["t", `I kept ${100 - pc}% of the ${N(q.written)} words written.`], ...(q.big ? [["n", "Biggest cut", `${S(q.big.n, "word")} from ${tn(q.big.title, v)}`]] : [])]); }
+  const yrs = Math.max(1, Math.round(x.changes / 1000)); add("ink", `<h2>If every 1,000 changes aged you a year, you'd be</h2><div class="big fit" data-n="${yrs}">${yrs}</div><h2>${yrs === 1 ? "year" : "years"} older.</h2><p>Not science. But check the mirror.</p>`); sp(() => [["h", "If every 1,000 changes aged me a year, I'd be"], ["b", N(yrs)], ["h", (yrs === 1 ? "year" : "years") + " older."]]);
+  add("blue", `<p>Your writer type</p><h2 style="font-size:clamp(44px,13vw,84px)">${x.type[0]}</h2><p class="note"><b>Why</b>${x.type[1]}</p>`); sp(() => [["t", "My writer type"], ["H", x.type[0]], ["n", "Why", x.type[1].replace(/\byour\b/g, "my").replace(/\bYou\b/g, "I")]]);
+  const bt = x.nights > 2 ? `${x.nights} Nights with ${cut(top.title, 40)}` : x.others.length > 2 ? `${cut(top.title, 40)}, and Other Group Projects` : `The Many Lives of ${cut(top.title, 40)}`;
+  add("ink", `<h2>Your season as a book</h2><div class="book"><h3>${h(bt)}</h3><span>${S(x.docs.length, "chapter")}, ${N(x.changes)} revisions</span></div>`); sp(v => [["h", "My season as a book"], ["B", v ? bt : x.nights > 2 ? `${x.nights} Nights with One Google Doc` : "The Many Lives of One Google Doc", `${S(x.docs.length, "chapter")}, ${N(x.changes)} revisions`]]);
+  add("yel", `<h2>One to share</h2><div class="seg" role="group" aria-label="Image design">${Object.keys(DESIGNS).map(k => `<button data-k="${k}" aria-pressed="${k === design}">${k}</button>`).join("")}</div><canvas id="cv" width="1080" height="1920" role="img" aria-label="Shareable summary image"></canvas><label class="chk"><input type="checkbox" id="shn"> Show doc names (they can give away where you applied)</label><div class="row"><button id="sv">Save image</button></div><p id="svm" aria-live="polite"></p>`, shareCard);
+  add("wht", `<h2>Compare with friends</h2><p>Swap codes. A code holds your name and nine totals. No essay text, no doc names.</p><label>Your name<br><input id="pn" type="text" maxlength="20" autocomplete="off" style="font:16px Figtree;min-height:48px;width:100%;border:2px solid #16123a;border-radius:6px;padding:8px 12px;background:#fff;color:#16123a"></label><div class="row"><button id="pc">Copy my code</button><span id="pm" aria-live="polite"></span></div><label>Friends' codes, one per line<br><textarea id="pt"></textarea></label><div id="pr"></div>`, party);
+  return o;
+}
+const BIG = "Anybody, Impact, sans-serif", SM = "Figtree, sans-serif", hosted = !window.claude?.use && /^https?:$/.test(location.protocol), siteUrl = location.origin + location.pathname.replace(/index\.html$/, "");
+const brand = () => isSample ? "Admission Unwrapped, sample data" : hosted ? siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : "Admission Unwrapped";
+function foot(c, col, y = 1850) { c.fillStyle = col; c.textAlign = "right"; c.font = `600 34px ${SM}`; c.fillText("Made by Yiguo Zhang", 1000, y); const room = 880 - c.measureText("Made by Yiguo Zhang").width; c.textAlign = "left"; let z = 34; while (c.measureText(brand()).width > room && z > 14) c.font = `600 ${--z}px ${SM}`; c.fillText(brand(), 80, y); }
+const fonts = () => Promise.all([document.fonts.load("900 80px Anybody"), document.fonts.load("700 40px Figtree")]).catch(() => {});
+function drawSummary(cv, names) {
+    cv.width = 1080; cv.height = 1920; const x = X, c = cv.getContext("2d"), big = BIG, sm = SM;
+    const fit = (t, y, max, size) => { c.font = `900 ${size}px ${big}`; const w = c.measureText(t).width; if (w > max) c.font = `900 ${Math.floor(size * max / w)}px ${big}`; c.fillText(t, 80, y); };
+    c.fillStyle = "#ffe14a"; c.fillRect(0, 0, 1080, 1920); c.fillStyle = "#16123a"; c.textAlign = "left"; c.textBaseline = "alphabetic";
+    c.font = `700 44px ${sm}`; c.fillText("My college essay season", 80, 150); fit(N(x.changes), 430, 920, 300); c.font = `700 54px ${sm}`; c.fillText("changes", 80, 510);
+    const g = [[dur(x.minutes), "typing, estimated"], [N(x.nights), x.nights === 1 ? "night past midnight" : "nights past midnight"], [N(x.received), "comments from others"], [N(x.words), "words left standing"]];
+    g.forEach((q, i) => { const X0 = 80 + (i % 2) * 470, Y = 660 + Math.floor(i / 2) * 210; let z = 84; do { c.font = `900 ${z}px ${big}`; z -= 4; } while (c.measureText(q[0]).width > 430 && z > 30); c.fillText(q[0], X0, Y); c.font = `600 36px ${sm}`; c.fillText(q[1], X0, Y + 52); });
+    c.fillStyle = "#2b4bff"; c.fillRect(0, 1040, 1080, 520); c.fillStyle = "#fff"; c.font = `700 44px ${sm}`; c.fillText("Most changed docs", 80, 1130);
+    const m = x.docs[0].changes || 1; x.docs.slice(0, 5).forEach((d, i) => { const y = 1160 + i * 76; c.fillStyle = "#ff5a8a"; c.fillRect(80, y, Math.max(10, 920 * d.changes / m), 60); c.font = `700 36px ${sm}`; c.fillStyle = "#fff"; let l = names ? d.title : "Doc " + (i + 1); while (c.measureText(l).width > 640 && l.length > 4) l = l.slice(0, -2).trimEnd() + "…"; c.fillStyle = "#16123a"; const bw = 920 * d.changes / m, lw = c.measureText(l).width, v = N(d.changes), vw = c.measureText(v).width; if (lw + vw + 70 < bw) { c.fillText(l, 100, y + 43); c.textAlign = "right"; c.fillText(v, 60 + bw, y + 43); c.textAlign = "left"; } else { c.fillStyle = "#fff"; c.fillText(l + "  " + v, 100 + bw, y + 43); if (100 + bw + lw + vw > 1040) { c.fillStyle = "#2b4bff"; c.fillRect(80, y, 1000, 60); c.fillStyle = "#ff5a8a"; c.fillRect(80, y, bw, 60); c.textAlign = "right"; c.fillStyle = "#16123a"; c.fillText(v, 60 + bw, y + 43); c.textAlign = "left"; let s = l; while (c.measureText(s).width > bw - vw - 70 && s.length > 2) s = s.slice(0, -2).trimEnd() + "…"; c.fillText(s, 100, y + 43); } } });
+    c.fillStyle = "#16123a"; c.font = `600 40px ${sm}`; c.fillText("Writer type", 80, 1665); fit(x.type[0], 1770, 920, 110); foot(c, "#16123a");
+}
+const sizeTo = (c, t, max, z, wt, fam) => { c.font = `${wt} ${z}px ${fam}`; const w = c.measureText(t).width; if (w > max) c.font = `${wt} ${Math.floor(z * max / w)}px ${fam}`; };
+const clip = (c, t, max) => { while (c.measureText(t).width > max && t.length > 2) t = t.slice(0, -2).trimEnd() + "…"; return t; };
+function drawReceipt(cv, names) {
+  cv.width = 1080; cv.height = 1920; const x = X, c = cv.getContext("2d"), I = "#16123a", L = 180, R = 900;
+  c.fillStyle = "#ff5a8a"; c.fillRect(0, 0, 1080, 1920);
+  const paper = (dx, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(120 + dx, 100 + dx); c.lineTo(960 + dx, 100 + dx); c.lineTo(960 + dx, 1710 + dx); for (let i = 0; i < 20; i++) { c.lineTo(960 - 21 - i * 42 + dx, 1744 + dx); c.lineTo(960 - 42 - i * 42 + dx, 1710 + dx); } c.closePath(); c.fill(); };
+  paper(14, I); paper(0, "#fff"); c.fillStyle = I; c.textBaseline = "alphabetic"; c.textAlign = "center"; c.font = `900 76px ${BIG}`; c.fillText("Essay season", 540, 220);
+  c.font = `600 34px ${SM}`; c.fillText(`${D(x.first.t)} to ${D(x.last)}`, 540, 276); c.textAlign = "left";
+  const dash = y => { c.strokeStyle = I; c.lineWidth = 4; c.setLineDash([14, 12]); c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.setLineDash([]); };
+  const row = (a, b, y, wt = 600) => { c.font = `700 40px ${SM}`; c.textAlign = "right"; c.fillText(b, R, y); const w = c.measureText(b).width; c.textAlign = "left"; c.font = `${wt} 40px ${SM}`; c.fillText(clip(c, a, R - L - w - 30), L, y); };
+  const q = [["Changes", N(x.changes)], ["Typing, estimated", dur(x.minutes)], ...(x.hist ? [["Words written", N(x.hist.written)], ["Words deleted", N(x.hist.deleted)]] : []), ["Words left standing", N(x.words)], ["Nights past midnight", N(x.nights)], ["Comments from others", N(x.received)], ["Longest streak", S(x.streak, "day")]];
+  const top = x.docs.slice(0, 3), used = q.length * 66 + top.length * 66 + 130, start = 330 + Math.max(0, (988 - used) / 2); let y = start; dash(y); y += 66; q.forEach(e => { row(e[0], e[1], y); y += 66; }); dash(y - 26); y += 44;
+  c.font = `900 40px ${BIG}`; c.fillText("Most changed", L, y); y += 66; top.forEach((d, i) => { row(names ? d.title : "Doc " + (i + 1), N(d.changes), y); y += 66; }); dash(1350);
+  c.font = `600 34px ${SM}`; c.fillText("Paid in full by", L, 1412); sizeTo(c, x.type[0], R - L, 88, 900, BIG); c.fillText(x.type[0], L, 1500);
+  const m = Math.max(...x.hours) || 1; x.hours.forEach((v, i) => { c.fillRect(L + i * 30.4, 1540, 5 + 20 * v / m, 104); }); c.font = `600 28px ${SM}`; c.textAlign = "center"; c.fillText("My typing, midnight to midnight", 540, 1684); c.textAlign = "left"; foot(c, I);
+}
+function drawSquare(cv) {
+  cv.width = cv.height = 1080; const x = X, c = cv.getContext("2d"); c.fillStyle = "#2b4bff"; c.fillRect(0, 0, 1080, 1080); c.fillStyle = "#fff"; c.textBaseline = "alphabetic"; c.textAlign = "left";
+  c.font = `700 44px ${SM}`; c.fillText("My college essays changed", 80, 130); sizeTo(c, N(x.changes), 920, 260, 900, BIG); c.fillText(N(x.changes), 74, 350); c.font = `900 64px ${BIG}`; c.fillText("times.", 80, 440);
+  const pc = x.hist ? Math.round(100 * x.hist.deleted / x.hist.written) + "%" : null; [[dur(x.minutes), "typing, estimated"], [N(x.nights), x.nights === 1 ? "late night" : "late nights"], pc ? [pc, "of words deleted"] : [N(x.received), "comments"]].forEach((e, i) => { const X0 = 80 + i * 318; sizeTo(c, e[0], 284, 60, 900, BIG); c.fillText(e[0], X0, 560); c.font = `600 32px ${SM}`; c.fillText(e[1], X0, 606); });
+  c.fillStyle = "#ffe14a"; c.fillRect(0, 670, 1080, 410); c.fillStyle = "#16123a"; c.font = `600 40px ${SM}`; c.fillText("Writer type", 80, 760); sizeTo(c, x.type[0], 920, 150, 900, BIG); c.fillText(x.type[0], 76, 900); foot(c, "#16123a", 1020);
+}
+let design = "Summary"; const DESIGNS = { Summary: drawSummary, Receipt: drawReceipt, Square: drawSquare }, drawFinal = (cv, v) => DESIGNS[design](cv, v);
+/* Draws one card as a 1080 by 1920 image from a short list of parts. */
+const LOOK = { yel: ["#ffe14a", "#16123a", "#ff5a8a"], pink: ["#ff5a8a", "#16123a", "#ffe14a"], blue: ["#2b4bff", "#fff", "#ffe14a"], ink: ["#16123a", "#fff", "#ff5a8a"], org: ["#ff7a2f", "#16123a", "#fff"], wht: ["#fff", "#16123a", "#2b4bff"] };
+const svgImage = (str, col) => new Promise((ok, no) => { const t = document.createElement("div"); t.innerHTML = str; const v = t.firstElementChild, vb = v.getAttribute("viewBox").split(" "); v.setAttribute("xmlns", "http://www.w3.org/2000/svg"); v.setAttribute("width", vb[2] * 3); v.setAttribute("height", vb[3] * 3); v.setAttribute("style", "color:" + col); v.querySelectorAll("text").forEach(e => e.setAttribute("style", "font:600 12px Helvetica,Arial,sans-serif;fill:" + col)); const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(v)); });
+async function drawCard(cv, look, parts) {
+  cv.width = 1080; cv.height = 1920; const c = cv.getContext("2d"), [bg, ink, key] = LOOK[look], L = 80, W = 920; c.textBaseline = "alphabetic"; c.textAlign = "left";
+  const wrap = (t, font, w) => { c.font = font; const out = []; let l = ""; for (let q of String(t).split(/\s+/)) { while (c.measureText(q).width > w) { let k = q.length - 1; while (k > 1 && c.measureText(q.slice(0, k)).width > w) k--; if (l) { out.push(l); l = ""; } out.push(q.slice(0, k)); q = q.slice(k); } const n = l ? l + " " + q : q; if (c.measureText(n).width > w) { out.push(l); l = q; } else l = n; } if (l) out.push(l); return out; };
+  const text = (t, font, lh, col = ink, w = W, dx = 0) => { const ls = wrap(t, font, w); return { h: ls.length * lh, d: y => { c.font = font; c.fillStyle = col; ls.forEach((l, i) => c.fillText(l, L + dx, y + lh * (i + .78))); } }; };
+  const one = (t, max, w) => { let z = max; c.font = `900 ${z}px ${BIG}`; const m = c.measureText(t).width; if (m > w) z = Math.floor(z * w / m); return { h: z * .98, d: y => { c.font = `900 ${z}px ${BIG}`; c.fillStyle = ink; c.fillText(t, L - z * .03, y + z * .84); } }; };
+  const make = {
+    l: ([, a, b]) => ({ h: 58, d: y => { c.fillStyle = ink; c.fillRect(L, y - 18, W, 4); c.font = `600 42px ${SM}`; c.fillText(a, L, y + 44); c.textAlign = "right"; c.font = `700 42px ${SM}`; c.fillText(b, L + W, y + 44); c.textAlign = "left"; } }),
+    t: ([, t]) => text(t, `600 46px ${SM}`, 62), h: ([, t]) => text(t, `900 88px ${BIG}`, 94), H: ([, t]) => text(t, `900 150px ${BIG}`, 152), b: ([, t]) => one(t, 400, W),
+    n: ([, a, t]) => { const A = text(a, `700 36px ${SM}`, 48, "#16123a", W - 80, 40), B = text(t, `600 44px ${SM}`, 60, "#16123a", W - 80, 40), ht = A.h + B.h + 64; return { h: ht, d: y => { c.fillStyle = "#fff"; c.strokeStyle = "#16123a"; c.lineWidth = 5; c.fillRect(L, y, W, ht); c.strokeRect(L, y, W, ht); A.d(y + 30); B.d(y + 30 + A.h); } }; },
+    r: ([, rows]) => { const m = Math.max(...rows.map(q => q[1])) || 1; return { h: rows.length * 140 - 24, d: y => rows.forEach((q, i) => { const Y = y + i * 140; c.fillStyle = ink; c.font = `700 42px ${SM}`; const vw = c.measureText(q[2]).width; let l = q[0]; while (c.measureText(l).width > W - vw - 40 && l.length > 2) l = l.slice(0, -2).trimEnd() + "…"; c.fillText(l, L, Y + 40); c.textAlign = "right"; c.fillText(q[2], L + W, Y + 40); c.textAlign = "left"; c.fillStyle = key; c.fillRect(L, Y + 58, Math.max(12, W * q[1] / m), 56); }) }; },
+    k: ([, pc]) => ({ h: 110, d: y => { c.fillStyle = "#fff"; c.fillRect(L, y, W, 110); c.fillStyle = "#ffe14a"; c.fillRect(L, y, W * pc / 100, 110); c.save(); c.beginPath(); c.rect(L, y, W * pc / 100, 110); c.clip(); c.strokeStyle = "#16123a"; c.lineWidth = 14; for (let i = -120; i < W; i += 44) { c.beginPath(); c.moveTo(L + i, y + 116); c.lineTo(L + i + 122, y - 6); c.stroke(); } c.restore(); c.lineWidth = 6; c.strokeStyle = "#16123a"; c.strokeRect(L, y, W, 110); c.strokeRect(L, y, W * pc / 100, 110); } }),
+    c: () => { const q = calCells(X), wk = Math.ceil(q.length / 7), z = Math.min(48, W / wk); return { h: z * 7, d: y => q.forEach((v, i) => { c.globalAlpha = v || .13; c.fillStyle = v ? key : ink; c.fillRect(L + Math.floor(i / 7) * z, y + (i % 7) * z, z - 5, z - 5); c.globalAlpha = 1; }) }; },
+    B: ([, t, u]) => ({ h: 900, d: y => { c.fillStyle = "#0c0926"; c.fillRect(270, y + 30, 600, 870); c.fillStyle = "#ff5a8a"; c.fillRect(240, y, 600, 870); c.fillStyle = "#d93c6c"; c.fillRect(240, y, 34, 870); text(t, `900 66px ${BIG}`, 74, "#16123a", 500, 230).d(y + 60); text(u, `700 34px ${SM}`, 46, "#16123a", 500, 230).d(y + 740); } })
+  };
+  const imgs = await Promise.all(parts.map(q => q[0] === "s" ? svgImage(q[1], ink) : null));
+  const el = parts.map((q, i) => { if (q[0] !== "s") return make[q[0]](q); const w = q[2] === q[3] ? 760 : W, ht = w * q[3] / q[2]; return { h: ht, d: y => c.drawImage(imgs[i], 540 - w / 2, y, w, ht) }; });
+  const gap = 44, H = el.reduce((a, e) => a + e.h, 0) + gap * (el.length - 1), z = Math.min(1, 1600 / H);
+  c.fillStyle = bg; c.fillRect(0, 0, 1080, 1920); c.save(); c.translate(540 * (1 - z), Math.max(110, (1760 - H * z) / 2)); c.scale(z, z); let y = 0; for (const e of el) { e.d(y); y += e.h + gap; } c.restore();
+  foot(c, ink);
+}
+const pngOf = cv => new Promise(r => cv.toBlob(r, "image/png")), FILE = "my-essay-season.png";
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+async function saveImage(blob, m) {
+  if (isIOS && canSend()) try { await navigator.share({ files: [fileFor(blob)] }); m.textContent = ""; return; } catch (e) { if (e?.name === "AbortError") { m.textContent = ""; return; } } // Save Image in this sheet puts it in Photos
+  try {
+    if (window.claude?.use) { const dl = await window.claude.use("downloads"); if (!dl) { m.textContent = "Saving isn't available here. Take a screenshot instead."; return; } await dl.save({ filename: FILE, data: blob }); m.textContent = "Image saved."; return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = FILE; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5e3); m.textContent = "Image saved.";
+  } catch { m.textContent = "The image wasn't saved. Try again, or take a screenshot."; }
+}
+const fileFor = b => new File([b], FILE, { type: "image/png" }), canSend = () => { try { return !window.claude?.use && !!navigator.canShare?.({ files: [fileFor(new Blob(["x"], { type: "image/png" }))] }); } catch { return false; } };
+async function sendImage(blob, m) { try { await navigator.share({ files: [fileFor(blob)], ...(hosted ? { text: "Count your own essay season: " + siteUrl } : {}) }); m.textContent = ""; } catch (e) { if (e?.name !== "AbortError") await saveImage(blob, m); } }
+async function copyLink(put) { try { await navigator.clipboard.writeText(siteUrl); put("Link copied."); } catch { put(siteUrl); } }
+let blob = null, toastT;
+const drawFor = (s, cv, v) => s.spec ? drawCard(cv, s.c, s.spec(v)) : drawFinal(cv, v);
+async function quickSave() {
+  const m = $("toast"), b = $("sd"), s = list[cur]; clearTimeout(toastT); m.textContent = "Making your image."; b.disabled = true;
+  const names = !s.spec && !!$("shn")?.checked;
+  try { const cv = document.createElement("canvas"); await fonts(); await drawFor(s, cv, names); await saveImage(await pngOf(cv), m); if (/^Image saved/.test(m.textContent) && !names) m.textContent = "Image saved. Names are hidden; use Share to show them."; } catch (e) { console.warn(e); m.textContent = "This card couldn't be saved. Take a screenshot instead."; }
+  b.disabled = false; toastT = setTimeout(() => m.textContent = "", 4500);
+}
+async function openShare() {
+  const s = list[cur], cv = $("shc"), m = $("shm"); m.textContent = ""; $("shg").hidden = !canSend(); $("shl").hidden = !hosted; $("shs").className = canSend() ? "alt" : "";
+  const draw = async () => { blob = null; $("shg").disabled = $("shs").disabled = true; await fonts(); const v = !$("shp").checked; try { await drawFor(s, cv, v); blob = await pngOf(cv); $("shg").disabled = $("shs").disabled = false; } catch (e) { console.warn(e); m.textContent = "This card couldn't be drawn. Take a screenshot instead."; } };
+  $("shp").checked = true; $("shp").onchange = draw; $("shg").onclick = () => sendImage(blob, m); $("shs").onclick = () => saveImage(blob, m); $("shl").onclick = () => copyLink(t => m.textContent = t);
+  $("sh").showModal(); await draw();
+}
+async function shareCard(el) {
+  const cv = el.querySelector("#cv"), btn = [...el.querySelectorAll(".seg button")], nm = el.querySelector("#shn"), draw = () => { drawFinal(cv, nm.checked); nm.disabled = design === "Square"; btn.forEach(b => b.setAttribute("aria-pressed", b.dataset.k === design)); }; btn.forEach(b => b.onclick = () => { design = b.dataset.k; draw(); }); draw(); fonts().then(draw); el.querySelector("#shn").onchange = draw;
+  el.querySelector("#sv").onclick = async () => saveImage(await pngOf(cv), el.querySelector("#svm"));
+}
+function party(el) {
+  const q = i => el.querySelector(i), x = X, enc = o => "FF1." + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const K = ["c", "m", "d", "w", "k", "s", "g", "a", "l"], mineO = () => ({ n: q("#pn").value.trim() || "You", c: x.changes, m: Math.round(x.minutes), d: x.docs.length, w: x.words, k: x.received, s: x.streak, g: x.nights, a: x.activeDays, l: x.late ? x.late.v : 0 });
+  const dec = s => { try { const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.trim().slice(4).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))); return s.trim().startsWith("FF1.") && typeof o.n === "string" && K.every(k => Number.isFinite(o[k]) && o[k] >= 0) ? { ...o, n: o.n.slice(0, 20) } : null; } catch { return null; } };
+  const show = () => { const L = q("#pt").value.split(/\s+/).filter(Boolean), f = L.map(dec), ok = f.filter(Boolean), bad = f.length - ok.length, r = q("#pr"); if (!L.length) { r.innerHTML = ""; return; }
+    const all = [mineO(), ...ok], w = (l, f, v, lo) => { const s = [...all].filter(p => Number.isFinite(f(p))).sort((a, b) => lo ? f(a) - f(b) : f(b) - f(a)); return s.length ? `<span>${l}</span><b>${s.filter(p => f(p) === f(s[0])).map(p => h(p.n)).join(" and ")}, ${v(s[0])}</b>` : ""; };
+    const clockOf = v => T(+new Date(2026, 0, 1, 0, (v + 300) % 1440));
+    r.innerHTML = (bad ? `<p>${S(bad, "code")} couldn't be read. Copy the whole line, starting with FF1.</p>` : "") + (ok.length ? `<div class="aw">${w("Can't stop editing", p => p.c, p => S(p.c, "change"))}${w("Most hours in", p => p.m, p => dur(p.m))}${w("Last one awake", p => p.l, p => clockOf(p.l))}${w("Most nights past midnight", p => p.g, p => N(p.g))}${w("Most feedback", p => p.k, p => S(p.k, "comment"))}${w("Most docs", p => p.d, p => N(p.d))}${w("Longest streak", p => p.s, p => S(p.s, "day"))}${w("First-draft genius", p => p.w ? p.c / p.w : NaN, p => (p.c / p.w).toFixed(1) + " changes a word", true)}</div>` : ""); };
+  q("#pt").oninput = q("#pn").oninput = show;
+  q("#pc").onclick = async () => { const code = enc(mineO()); try { await navigator.clipboard.writeText(code); q("#pm").textContent = "Copied."; } catch { q("#pm").innerHTML = `<span style="overflow-wrap:anywhere;user-select:all">${code}</span>`; } };
+}
+
+let cur = 0, list = [];
+const tr = $("tr");
+function fitAll(root) { root.querySelectorAll(".fit").forEach(e => { const w = e.parentElement.clientWidth; e.style.fontSize = "100px"; const m = e.scrollWidth || 1; e.style.fontSize = Math.max(48, Math.min(200, innerHeight * .24, 100 * w / m * .98)) + "px"; }); }
+// The cards carry the color. Each fixed label takes the text color of whichever card is under it right now,
+// so it changes as the edge slides past rather than all at once.
+let spots = [], inks = [];
+function measure() {
+  $("pl").style.setProperty("--ct", $("ct").offsetHeight + "px");
+  spots = [$("sb"), $("sd"), $("px"), $("mk"), ...$("pg").children].map(e => { const b = e.getBoundingClientRect(); return [e, b.left + b.width / 2]; });
+  inks = [...tr.children].map(c => { const q = getComputedStyle(c); return [q.color, q.backgroundColor]; });
+}
+function paint() {
+  const w = tr.clientWidth || 1, at = x => inks[Math.max(0, Math.min(inks.length - 1, Math.floor((tr.scrollLeft + x) / w)))]; if (!inks.length) return;
+  for (const [e, x] of spots) { const c = at(x)[0]; if (e.dataset.ink !== c) e.style.color = e.dataset.ink = c; }
+  $("pl").style.background = at(w / 2)[1];
+}
+function active(i) {
+  $("toast").textContent = ""; cur = i; const s = list[i], el = tr.children[i]; [...$("pg").children].forEach((b, j) => b.classList.toggle("on", j <= i));
+  paint(); $("pv").style.visibility = i ? "" : "hidden"; $("nx").textContent = i === list.length - 1 ? "Done" : "Next";
+  [...tr.children].forEach((c, j) => c.inert = j !== i);
+  if (!el.classList.contains("seen")) { el.classList.add("seen"); if (!calm) el.querySelectorAll("[data-n]").forEach(e => { const n = +e.dataset.n, t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 900); e.textContent = N(n * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); setTimeout(() => e.textContent = N(n), 1000); }); }
+}
+const goTo = i => { if (i >= list.length) { $("pl").close(); $("stats").scrollIntoView(); return; } if (i < 0) return; tr.scrollTo({ left: i * tr.clientWidth, behavior: calm ? "auto" : "smooth" }); active(i); };
+function play() {
+  list = stories(X); tr.innerHTML = list.map((s, i) => `<section class="st ${s.c}" aria-label="Card ${i + 1} of ${list.length}"><div class="sc"><div>${s.html}</div></div></section>`).join(""); $("pg").innerHTML = "<i></i>".repeat(list.length);
+  $("pl").showModal(); tr.scrollLeft = 0; list.forEach((s, i) => s.on?.(tr.children[i])); measure(); fitAll(tr); document.fonts?.ready.then(() => { measure(); fitAll(tr); paint(); }); active(0); tr.focus({ preventScroll: true });
+}
+let st, pt = 0; tr.addEventListener("scroll", () => { if (!pt) pt = requestAnimationFrame(() => { pt = 0; paint(); }); clearTimeout(st); st = setTimeout(() => { const i = Math.round(tr.scrollLeft / tr.clientWidth); if (i !== cur && list[i]) active(i); }, 90); });
+addEventListener("resize", () => { if ($("pl").open) { measure(); fitAll(tr); requestAnimationFrame(paint); tr.scrollTo({ left: cur * tr.clientWidth, behavior: "instant" }); } });
+$("pl").addEventListener("keydown", e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === "ArrowRight") { e.preventDefault(); goTo(cur + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); goTo(cur - 1); } });
+$("nx").onclick = () => goTo(cur + 1); $("pv").onclick = () => goTo(cur - 1); $("px").onclick = () => $("pl").close(); $("sb").onclick = openShare; $("sd").onclick = quickSave; $("shx").onclick = () => $("sh").close();
+$("lk").hidden = !hosted; $("lk").onclick = async () => { if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ title: "Admission Unwrapped", text: "See your college essay season, counted.", url: siteUrl }); } catch {} return; } copyLink(t => { $("lkt").textContent = t; setTimeout(() => $("lkt").textContent = "Share", 3000); }); }; $("demo").onclick = play;
+
+const MAX = 50, countLabel = n => !n ? "Pick at least one doc" : n > MAX ? `Untick ${n - MAX} (50 docs max)` : "Count " + S(n, "doc");
+/* ---------- remembered picks: doc ids, titles and which names are yours, in this browser only ---------- */
+const KEY = "finalfinal.picks.v1";
+const recall = () => { try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; return { google: (Array.isArray(o.google) ? o.google : []).filter(f => f && typeof f.id === "string").map(f => ({ id: f.id, title: String(f.title || "Untitled document") })), claude: Array.isArray(o.claude) ? o.claude : [], me: Array.isArray(o.me) ? o.me : [] }; } catch { return { google: [], claude: [], me: [] }; } };
+const remember = o => { try { localStorage.setItem(KEY, JSON.stringify({ ...recall(), ...o })); } catch {} };
+const forget = () => { try { localStorage.removeItem(KEY); } catch {} };
+
+/* ---------- connecting ---------- */
+const box = $("cxb"), panel = (html) => { box.innerHTML = `<button class="x" id="cxx" aria-label="Close">×</button>${html}`; $("cxx").onclick = () => $("cx").close(); if (!$("cx").open) $("cx").showModal(); };
+const fail = (t, d) => { panel(`<h2>${h(t)}</h2><p>${h(d)}</p><div class="row"><button id="rt">Try again</button><button class="alt" id="sm">Play the sample</button></div>`); $("rt").onclick = connect; $("sm").onclick = () => { $("cx").close(); play(); }; };
+const progress = (t, i, n) => { panel(`<h2>${h(t)}</h2><div class="bar"><i style="width:${n ? 100 * i / n : 0}%"></i></div><p aria-live="polite">${n ? `${i} of ${S(n, "doc")} counted` : "One moment."}</p>`); };
+async function pool(items, k, f, tick) { const out = []; let i = 0, done = 0; await Promise.all(Array.from({ length: Math.min(k, items.length) }, async () => { while (i < items.length) { const j = i++; out[j] = await f(items[j]); tick(++done); } })); return out; }
+
+async function gather(files, load, after) {
+  const bad = []; progress("Counting your changes", 0, files.length);
+  const got = await pool(files, 3, async f => { try { return await load(f); } catch (e) { console.warn(e); bad.push(f.title); return null; } }, n => $("cx").open && progress("Counting your changes", n, files.length));
+  const docs = got.filter(d => d && (d.revs.length || d.comments.length));
+  got.forEach(d => { if (d && !d.revs.length && !d.comments.length) bad.push(d.title); });
+  if (!docs.length) return fail("No history to count", "Google didn't return any edit history for those docs. This happens when you can view a doc but not edit it. Pick docs you can edit. If you signed in with a different Google account than last time, switch back or choose Forget these and pick again.");
+  histNote = "Old drafts can't be opened from inside Claude. The hosted site can compare them.";
+  if (after) await after(docs);
+  whoAreYou(docs, bad);
+}
+function whoAreYou(docs, bad) {
+  const raw = namesIn(docs), mp = aliases(Object.keys(raw)), m = {}; for (const k in raw) m[mp[k]] = (m[mp[k]] || 0) + raw[k];
+  const al = Object.keys(m).sort((a, b) => m[b] - m[a]), known = docs.some(d => d.revs.some(r => r.me));
+  const saved = recall().me, seen = al.some(n => saved.includes(n)), tick = (n, i) => seen ? saved.includes(n) : !i;
+  const finish = me => { if (me.length) remember({ me }); X = analyze(docs, me); isSample = false; page(); $("cx").close(); play(); };
+  if (known && !bad.length) return finish([]);
+  panel(`<h2>${known ? "Ready" : "Which of these are you?"}</h2>${known ? "" : "<p>Google can list you under more than one name. Tick every one that's yours.</p>"}${known ? "" : `<ul class="pick">${al.map((n, i) => `<li><label><input type="checkbox" value="${h(n)}" ${tick(n, i) ? "checked" : ""}><span>${h(n)}</span></label></li>`).join("")}</ul>`}${bad.length ? `<p>Skipped, because Google returned no history: ${h(bad.map(b => cut(b, 40)).join(", "))}.</p>` : ""}<button id="ok">Play my season</button>`);
+  $("ok").onclick = () => finish([...box.querySelectorAll(".pick input:checked")].map(i => i.value));
+}
+
+/* A. inside Claude: uses the viewer's own Google Drive connector */
+async function viaClaude() {
+  progress("Connecting to your Google Drive");
+  const mcp = await Promise.race([window.claude.use("mcp"), new Promise(r => setTimeout(() => r(null), 20000))]);
+  if (!mcp) return fail("Drive isn't available here", "This version uses your own Claude account's Google Drive connector. Open it while signed in to the Claude account that owns it.");
+  const call = async (tool, input) => { for (let i = 0; ; i++) try { const r = await mcp.callTool("Google Drive", tool, input); let p = r.payload; if (typeof p === "string") p = JSON.parse(p); return p || {}; } catch (e) { if (i < 2 && (e?.retryable || e?.code === "rate_limited")) { await new Promise(r => setTimeout(r, 1500 * (i + 1))); continue; } throw e; } };
+  const yr = new Date().getMonth() < 4 ? new Date().getFullYear() - 1 : new Date().getFullYear(); let files = [], tok;
+  try { for (let i = 0; i < 6; i++) { const r = await call("search_files", { query: `mimeType = 'application/vnd.google-apps.document' and modifiedTime > '${yr}-05-01T00:00:00Z'`, pageSize: 50, excludeContentSnippets: true, orderBy: "modifiedTime desc", ...(tok ? { pageToken: tok } : {}) }); files.push(...(r.files || [])); tok = r.nextPageToken; if (!tok) break; } }
+  catch (e) { const c = e?.code; return fail("Drive didn't open", ["server_not_connected", "needs_reauth", "server_not_found"].includes(c) ? "Connect Google Drive in your Claude connector settings, then try again." : ["not_granted", "approval_required", "consent_required"].includes(c) ? "This page needs your OK to read from Google Drive. Try again and choose Allow." : "Google Drive returned an error (" + (c || "unknown") + "). Try again in a minute."); }
+  files = [...new Map(files.map(f => [f.id, f])).values()]; if (!files.length) return fail("No docs found", "There are no Google Docs changed since May " + yr + " in this Drive.");
+  choose(files, f => loadClaude(f, call), yr);
+}
+async function loadClaude(f, call) {
+  const [r, c] = await Promise.all([call("list_file_revisions", { fileId: f.id }), call("read_file_content", { fileId: f.id, includeComments: true }).catch(() => ({}))]), text = cleanText(c.fileContent || ""), post = p => ({ who: p?.authorName, text: p?.content || "", t: p?.modifiedTime });
+  return { title: f.title, created: f.createdTime, text, words: words(text).length, revs: (r.revisions || []).map(v => ({ n: v.id, t: v.modifiedTime, who: v.lastModifyingUserName })), comments: (c.commentThreads || []).map(t => ({ ...post(t.headPost), resolved: t.status === "RESOLVED", replies: (t.replies || []).map(post) })) };
+}
+function choose(files, load, yr) {
+  const like = /essay|common ?app|supp|personal statement|why (us|this|school)|college|uc |piq|activit|roommate|draft|application/i; const old = new Set(recall().claude), back = files.some(f => old.has(f.id)), on = new Set(files.filter(f => back ? old.has(f.id) : like.test(f.title)).map(f => f.id));
+  panel(`<h2>Pick your essay docs</h2><p>Changed since May ${yr}. ${back ? "The docs you counted last time are ticked." : "Docs that look like essays are already ticked, so check the list."} You can count up to 50 docs at a time.</p><input type="search" id="fs" aria-label="Search your docs" placeholder="Search your docs"><ul class="pick" id="fl"></ul><button id="ok"></button>`);
+  const n = () => { $("ok").textContent = countLabel(on.size); $("ok").disabled = !on.size || on.size > MAX; };
+  const draw = () => { const q = $("fs").value.toLowerCase(); $("fl").innerHTML = files.filter(f => f.title.toLowerCase().includes(q)).sort((a, b) => on.has(b.id) - on.has(a.id)).map(f => `<li><label><input type="checkbox" value="${h(f.id)}" ${on.has(f.id) ? "checked" : ""}><span>${h(f.title)}</span><small>${new Date(f.modifiedTime).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</small></label></li>`).join("") || "<li>No docs match that search.</li>"; };
+  $("fs").oninput = draw; $("fl").onchange = e => { e.target.checked ? on.add(e.target.value) : on.delete(e.target.value); n(); }; draw(); n();
+  $("ok").onclick = () => { remember({ claude: [...on] }); gather(files.filter(f => on.has(f.id)), load); };
+}
+
+/* B. on your own domain: Google sign-in and Google's file picker */
+const script = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("blocked")); }; document.head.append(s); });
+let ready;
+const prep = () => ready || (ready = Promise.all([script("https://apis.google.com/js/api.js").then(() => new Promise(r => gapi.load("picker", r))), script("https://accounts.google.com/gsi/client")]).catch(e => { ready = null; throw e; }));
+async function viaGoogle() {
+  progress("Opening Google");
+  try { await prep(); } catch { return fail("Google didn't load", "An ad blocker or your network may be blocking Google's sign-in. Allow it and try again."); }
+  google.accounts.oauth2.initTokenClient({ client_id: CONFIG.clientId, scope: "https://www.googleapis.com/auth/drive.file",
+    error_callback: () => fail("Sign-in didn't finish", "The Google window was closed or blocked. Allow pop-ups for this site and try again."),
+    callback: r => {
+      if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, "https://www.googleapis.com/auth/drive.file")) return fail("Google said no", "Sign-in needs the box for seeing the files you pick. School accounts can also block new apps; a personal account usually works.");
+      const last = recall().google; if (last.length) review(r.access_token, new Map(last.map(f => [f.id, f])), true); else tips(r.access_token);
+    } }).requestAccessToken();
+}
+function tips(token) {
+  panel(`<h2>Before you pick</h2><ul class="tips"><li><b>On a Mac,</b> hold <kbd>Command ⌘</kbd> and click each doc you want.</li><li><b>On Windows,</b> hold <kbd>Ctrl</kbd> and click each one.</li><li><b>For a whole run of docs,</b> click the first, hold <kbd>Shift</kbd>, then click the last.</li><li><b>On a phone,</b> if you can only pick one, choose Add more docs on the next screen.</li></ul><p>You can count up to 50 docs at a time.</p><button id="ok">Choose my docs</button>`);
+  $("ok").onclick = () => openPicker(token, new Map());
+}
+function openPicker(token, picked) {
+      $("cx").close(); const g = google.picker, view = own => new g.DocsView(g.ViewId.DOCUMENTS).setMode(g.DocsViewMode.LIST).setOwnedByMe(own);
+      new g.PickerBuilder().addView(view(true)).addView(view(false)).enableFeature(g.Feature.MULTISELECT_ENABLED).setMaxItems(MAX).setTitle("Hold Command (Mac) or Ctrl (Windows) to pick several, up to 50").setAppId(CONFIG.projectNumber).setDeveloperKey(CONFIG.apiKey).setOAuthToken(token).setOrigin(location.origin)
+        .setCallback(d => {
+          const act = d[g.Response.ACTION];
+          if (act === g.Action.PICKED) for (const f of d[g.Response.DOCUMENTS]) picked.set(f[g.Document.ID], { id: f[g.Document.ID], title: f[g.Document.NAME] });
+          if (act === g.Action.PICKED || (act === g.Action.CANCEL && picked.size)) review(token, picked);
+        }).build().setVisible(true);
+}
+function review(token, picked, back) {
+  const on = new Set(picked.keys());
+  panel(`<h2>${back ? "Same essays as last time?" : "Are these all your essays?"}</h2><p>${back ? "This browser remembered your picks. Untick any you don't want, or add more." : "Untick anything you picked by accident."}</p><p class="tip">Adding more? Hold <kbd>Command ⌘</kbd> on a Mac, or <kbd>Ctrl</kbd> on Windows, to pick several. The limit is 50 docs.</p><ul class="pick" id="fl">${[...picked.values()].map(f => `<li><label><input type="checkbox" value="${h(f.id)}" checked><span>${h(f.title)}</span></label></li>`).join("")}</ul><div class="row"><button id="ok"></button><button class="alt" id="more">Add more docs</button>${back ? `<button class="alt" id="fg">Forget these</button>` : ""}</div>`);
+  if (back) $("fg").onclick = () => { forget(); tips(token); };
+  const n = () => { $("ok").textContent = countLabel(on.size); $("ok").disabled = !on.size || on.size > MAX; }; n();
+  $("fl").onchange = e => { e.target.checked ? on.add(e.target.value) : on.delete(e.target.value); n(); };
+  $("more").onclick = () => openPicker(token, new Map([...picked].filter(p => on.has(p[0]))));
+  $("ok").onclick = () => { const use = [...picked.values()].filter(f => on.has(f.id)); remember({ google: use.map(f => ({ id: f.id, title: f.title })) }); gather(use, f => loadGoogle(f, token), docs => compareDrafts(docs, token)); };
+}
+
+/* Old drafts: ask Google for the text of each version it kept, then compare neighbours. */
+const wait = ms => new Promise(r => setTimeout(r, ms)), HV = "https://www.googleapis.com/drive/v3/";
+async function gfetch(url, token, opt = {}) {
+  for (let i = 0; ; i++) { const r = await fetch(url, { ...opt, headers: token ? { Authorization: "Bearer " + token } : {} }); if (r.ok) return r; if (i < 3 && (r.status === 429 || r.status >= 500)) { await wait(800 * 2 ** i); continue; } throw new Error("HTTP " + r.status); }
+}
+const draftBy = {
+  // the quick way: the revision's own export link
+  async link(d, v, token) { if (!v.link) throw new Error("no export link"); return (await gfetch(v.link, token)).text(); },
+  // the documented download call, which can take a moment to prepare the file
+  async operation(d, v, token) {
+    let o = await (await gfetch(HV + "files/" + encodeURIComponent(d.id) + "/download?" + new URLSearchParams({ mimeType: "text/plain", revisionId: v.n }), token, { method: "POST" })).json();
+    const name = String(o.name || "").replace(/^operations\//, "");
+    for (let i = 0; !o.done; i++) { if (i > 7) throw new Error("timed out"); await wait(500 * 1.6 ** i); o = await (await gfetch(HV + "operations/" + encodeURIComponent(name), token)).json(); }
+    if (!o.response?.downloadUri) throw new Error(o.error?.message || "no download address");
+    try { return await (await gfetch(o.response.downloadUri, token)).text(); } catch { return (await gfetch(o.response.downloadUri)).text(); }
+  }
+};
+function pickVersions(revs, max = 30) {
+  const v = revs.filter(r => r.n != null).sort((a, b) => new Date(a.t) - new Date(b.t)); if (v.length <= max) return v;
+  // spread across the work done rather than the calendar, always keeping the first and last
+  const at = new Set([0, v.length - 1]), lo = Number(v[0].n), hi = Number(v[v.length - 1].n);
+  for (let i = 1; i < max - 1; i++) { const want = lo + (hi - lo) * i / (max - 1); let k = v.findIndex(r => Number(r.n) >= want); if (k < 0) k = Math.round((v.length - 1) * i / (max - 1)); at.add(k); }
+  for (let i = 1; at.size < max && i < v.length; i++) at.add(i);
+  return [...at].sort((a, b) => a - b).map(i => v[i]);
+}
+async function compareDrafts(docs, token) {
+  let skip = false; const show = (i, n) => { if (!$("cx").open || skip) return; progress("Comparing your old drafts", i, n); box.querySelector("p").textContent = n ? `${i} of ${S(n, "draft")} read` : "Asking Google for old versions."; const b = document.createElement("button"); b.className = "alt"; b.textContent = "Skip this part"; b.onclick = () => { skip = true; b.disabled = true; b.textContent = "Skipping"; }; box.append(b); };
+  const jobs = docs.map(d => ({ d, v: pickVersions(d.revs) })).filter(j => j.v.length > 1);
+  if (!jobs.length) { histNote = "Google kept only one version of each doc."; return; }
+  show(0, 0);
+  // Find a way that works, and check that it really returns old text rather than today's text twice.
+  const span = j => Number(j.v[j.v.length - 1].n) - Number(j.v[0].n) || 0, test = [...jobs].sort((a, b) => span(b) - span(a))[0]; let get = null; const why = [];
+  for (const k of ["link", "operation"]) try {
+    const [a, b] = await Promise.all([test.v[0], test.v[test.v.length - 1]].map(v => draftBy[k](test.d, v, token)));
+    if (/^\s*<(!doctype|html)/i.test(a + b)) throw new Error("got a web page, not text");
+    if (span(test) > 200 && cleanExport(a) === cleanExport(b)) throw new Error("got the same text for two versions");
+    get = draftBy[k]; console.info("Old drafts: using", k); break;
+  } catch (e) { why.push(k + ": " + (e?.message || e)); }
+  if (!get) { console.warn("Old drafts unavailable.", why.join(" | ")); histNote = "Google wouldn't release the old versions of these docs."; return; }
+  const all = jobs.flatMap(j => j.v.map(v => ({ j, v }))); let last = 0;
+  await pool(all, 4, async x => { if (skip) return; try { x.v.tok = tokens(cleanExport(await get(x.j.d, x.v, token))); } catch (e) { console.warn("Skipped one version:", e?.message); } }, n => { if (n - last >= 3 || n === all.length) { last = n; show(n, all.length); } });
+  if (skip) { histNote = "You skipped this part."; return; }
+  for (const { d, v } of jobs) {
+    const st = v.filter(x => x.tok).map(x => ({ t: x.t, tok: x.tok })); if (st.length < 2) continue;
+    if (d.text) st.push({ t: v[v.length - 1].t, tok: tokens(d.text) }); // finish on today's text
+    d.hist = tally(st); await wait(0);
+  }
+  if (!docs.some(d => d.hist)) histNote = "Google wouldn't release the old versions of these docs.";
+}
+async function loadGoogle(f, token) {
+  const base = "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(f.id);
+  const get = async (p, q, txt) => { for (let i = 0; ; i++) { const r = await fetch(base + p + "?" + new URLSearchParams(q), { headers: { Authorization: "Bearer " + token } }); if (r.ok) return txt ? r.text() : r.json(); if (i < 3 && (r.status === 429 || r.status >= 500)) { await new Promise(z => setTimeout(z, 800 * 2 ** i)); continue; } throw new Error(p + " " + r.status); } };
+  const pages = async (p, key, q) => { const a = []; let t; do { const r = await get(p, { ...q, ...(t ? { pageToken: t } : {}) }); a.push(...(r[key] || [])); t = r.nextPageToken; } while (t); return a; };
+  const [m, rv, cm, text] = await Promise.all([get("", { fields: "name,createdTime", supportsAllDrives: "true" }), pages("/revisions", "revisions", { pageSize: 1000, fields: "nextPageToken,revisions(id,modifiedTime,exportLinks,lastModifyingUser(displayName,me))" }), pages("/comments", "comments", { pageSize: 100, fields: "nextPageToken,comments(author(displayName,me),createdTime,content,resolved,replies(author(displayName,me),createdTime,content))" }).catch(() => []), get("/export", { mimeType: "text/plain" }, true).then(cleanExport).catch(() => "")]);
+  const post = c => ({ who: c.author?.displayName, me: !!c.author?.me, t: c.createdTime, text: c.content || "" });
+  return { id: f.id, title: m.name, created: m.createdTime, text, words: words(text).length, revs: rv.map(v => ({ link: v.exportLinks?.["text/plain"], n: v.id, t: v.modifiedTime, who: v.lastModifyingUser?.displayName, me: !!v.lastModifyingUser?.me })), comments: cm.map(c => ({ ...post(c), resolved: !!c.resolved, replies: (c.replies || []).filter(r => r.content).map(post) })) };
+}
+function connect() {
+  if (CONFIG.clientId && CONFIG.apiKey && CONFIG.projectNumber) return viaGoogle();
+  if (window.claude?.use) return viaClaude();
+  panel(`<h2>Not connected to Google yet</h2><p>The person running this site still has to add their Google keys. Until then, you can play the sample.</p><button id="sm">Play the sample</button>`); $("sm").onclick = () => { $("cx").close(); play(); };
+}
+$("go").onclick = $("go2").onclick = connect;
+if (CONFIG.clientId) prep().catch(() => {});   // load early so the sign-in window isn't blocked
+X = analyze(sample(), ["Sam Okafor"]); page();
+}
+</script>
+</body>
+</html>
