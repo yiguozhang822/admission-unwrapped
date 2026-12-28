@@ -27,17 +27,11 @@ The client ID and API key are visible to visitors. That is normal for browser ap
 
 When you replace `index.html` with a newer version, copy your filled-in `CONFIG` line into the new file first. The new file ships with it empty.
 
-### Adding schools
-Right under `CONFIG` is a `SCHOOLS` list of counselors whose docs get picked automatically. It starts with Woodside Priory. Add a line per school:
-
-```js
-"Another School": { domain: "example.org", people: ["name1", "name2"] },
-```
-
-With two or more schools, visitors get a menu. Anyone can also type different emails on the site.
+### Quick Find
+Visitors enter their own counselor email addresses to find documents shared with those counselors. They can review and change the suggested documents before counting. No school or counselor is preselected.
 
 ### Finding essays automatically
-`const AUTO_FIND = false;` is right under the schools list. While it's off, visitors select docs in Google's own window, then the site ranks them by edits and ticks the essays. If you set it to `true`, the site finds and ranks them first.
+`const AUTO_FIND = false;` is right below `CONFIG`. While it's off, visitors select docs in Google's own window, then the site ranks them by edits and ticks the essays. If you set it to `true`, the site finds and ranks them first.
 
 The cost: automatic finding needs the scope `https://www.googleapis.com/auth/drive.metadata.readonly`, which Google restricts. Until Google verifies your app:
 
