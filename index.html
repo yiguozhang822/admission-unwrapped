@@ -440,8 +440,8 @@ function drawReceipt(cv, names) {
   cv.width = 1080; cv.height = 1920; const x = X, c = cv.getContext("2d"), I = "#16123a", L = 180, R = 900;
   c.fillStyle = "#ff5a8a"; c.fillRect(0, 0, 1080, 1920);
   const paper = (dx, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(120 + dx, 100 + dx); c.lineTo(960 + dx, 100 + dx); c.lineTo(960 + dx, 1710 + dx); for (let i = 0; i < 20; i++) { c.lineTo(960 - 21 - i * 42 + dx, 1744 + dx); c.lineTo(960 - 42 - i * 42 + dx, 1710 + dx); } c.closePath(); c.fill(); };
-  paper(14, I); paper(0, "#fff"); c.fillStyle = I; c.textBaseline = "alphabetic"; c.textAlign = "center"; c.font = `900 76px ${BIG}`; c.fillText("Essay season", 540, 220);
-  c.font = `600 34px ${SM}`; c.fillText(`${D(x.first.t)} to ${D(x.last)}`, 540, 276); c.textAlign = "left";
+  paper(14, I); paper(0, "#fff"); c.fillStyle = I; c.textBaseline = "alphabetic"; c.textAlign = "center"; c.font = `900 76px ${BIG}`; c.fillText("Essay season", 540, 246);
+  c.textAlign = "left";
   const dash = y => { c.strokeStyle = I; c.lineWidth = 4; c.setLineDash([14, 12]); c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.setLineDash([]); };
   const row = (a, b, y, wt = 600) => { c.font = `700 40px ${SM}`; c.textAlign = "right"; c.fillText(b, R, y); const w = c.measureText(b).width; c.textAlign = "left"; c.font = `${wt} 40px ${SM}`; c.fillText(clip(c, a, R - L - w - 30), L, y); };
   const q = [["Changes", N(x.changes)], ["Typing, estimated", dur(x.minutes)], ...(x.hist ? [["Words written", N(x.hist.written)], ["Words deleted", N(x.hist.deleted)]] : []), ["Words left standing", N(x.words)], ["Nights past midnight", N(x.nights)], ["Comments from others", N(x.received)], ["Longest streak", S(x.streak, "day")]];
