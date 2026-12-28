@@ -36,10 +36,20 @@ Right under `CONFIG` is a `SCHOOLS` list of counselors whose docs get picked aut
 
 With two or more schools, visitors get a menu. Anyone can also type different emails on the site.
 
+### Finding essays automatically
+`const AUTO_FIND = false;` is right under the schools list. While it's off, visitors select docs in Google's own window, then the site ranks them by edits and ticks the essays. If you set it to `true`, the site finds and ranks them first.
+
+The cost: automatic finding needs the scope `https://www.googleapis.com/auth/drive.metadata.readonly`, which Google restricts. Until Google verifies your app:
+
+- New visitors see an "unverified app" screen.
+- The Google project stops at 100 new users. That count lasts for the project's lifetime, can't be reset, and Google sign-in stops when it runs out.
+
+So use a **separate Google project** for it: repeat step 2 in a new project, also add the scope above, and use that project's three values. Your main project then stays unaffected.
+
 ## 4. Test before you share
 - Sign in with your own account and pick two or three essays.
 - Compare one doc with File, Version history in Google Docs.
 - Try a friend's personal account, then a school account. Schools can block new apps.
 
 ## Don't change
-Keep the `drive.file` scope. Scopes that read a whole Drive are "restricted" by Google and need a review before the public can use them.
+Keep the `drive.file` scope. Unless you turn on automatic finding, add nothing else. Scopes that read a whole Drive are "restricted" by Google and need a review before the public can use them.
