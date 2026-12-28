@@ -164,6 +164,11 @@ const CONFIG = { clientId: "", apiKey: "", projectNumber: "" };
 const SCHOOLS = {
   "Woodside Priory": { domain: "prioryca.org", people: ["nmath", "cbrokpala", "aishida"] },
 };
+
+/* ===== true: the site looks through each visitor's Drive (titles and edit history) and picks essays by itself.
+   Google then shows new visitors an "unverified app" screen, and stops at 100 new users for this Google project, for good,
+   unless Google verifies the app. Read "Finding essays automatically" in SETUP.md before turning it on. ===== */
+const AUTO_FIND = false;
 </script>
 <script>
 /* ---------- counting: pure functions, no page access ---------- */
@@ -219,6 +224,24 @@ const topOf = m => Object.entries(m).sort((a, b) => b[1] - a[1] || (a[0] < b[0] 
 const dkey = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const dnum = k => { const [y, m, d] = k.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / DAY); };
 
+// Is this doc an application essay? Points for who read it, what it's called and how much it was edited. File size is ignored: screenshots inflate it.
+const COLLEGE = /\b(harvard|yale|princeton|columbia|brown|cornell|dartmouth|u?penn|upenn|stanford|mit|caltech|duke|northwestern|johns hopkins|jhu|uchicago|vanderbilt|rice|wash ?u|notre dame|georgetown|emory|cmu|carnegie mellon|usc|nyu|tufts|boston (college|university)|b[cu]|bu|northeastern|uva|umich|michigan|unc|u?maryland|umd|u ?wash(ington)?|wisconsin|uiuc|illinois|purdue|georgia tech|gatech|ut austin|texas|case western|cwru|rochester|wake forest|villanova|lehigh|tulane|fordham|marquette|santa clara|scu|lmu|loyola|gonzaga|pepperdine|rpi|wpi|rit|stevens|olin|harvey mudd|pomona|claremont|cmc|pitzer|scripps|occidental|williams|amherst|umass|swarthmore|bowdoin|middlebury|wellesley|smith|barnard|vassar|wesleyan|colgate|hamilton|haverford|bryn mawr|carleton|macalester|grinnell|oberlin|kenyon|davidson|colby|bates|reed|uc|ucla|ucb|berkeley|ucsd|ucsb|uci|ucd|ucsc|ucr|cal ?poly|sjsu|sdsu|asu|rutgers|penn state|psu|osu|ohio state|indiana|minnesota|pitt|clemson|oxford|cambridge|mcgill|uoft|toronto)\b/i;
+const ESSAY = /\b(essays?|supp(s|lements?|lementals?)?|common ?app|personal statement|piqs?|writings?|activit(y|ies)|roommate|college ?apps?|applications?|portfolio|resume|stories|free ?writes?|statement of purpose|why us)\b/i;
+const NOT_ESSAY = /\b(examples?|guides?|templates?|instructions?|waiver|rankings?|prompts?|labs?|midterm|homework|hw|notes?|abstract|transcript|peer rec)\b/i;
+function essayScore(f) {
+  if ((f.total ?? f.edits ?? 99) < 30) return 0;                  // blank or barely started
+  if (!f.owned && f.mine === false) return 0;                     // someone else's doc that you never edited
+  let n = 0; if (COLLEGE.test(f.title) || ESSAY.test(f.title)) n += 3; if (NOT_ESSAY.test(f.title)) n -= 3;
+  if (f.shared) n += 2; if (f.noted) n += 1; if (!f.owned) n += 1; // a counselor read it, has comments, shared by someone and edited by you
+  if (f.edits >= 2000) n += 1; if (f.edits >= 5000) n += 1; return n;
+}
+const lastCount = revs => Math.max(0, ...revs.map(r => Number(r.id)).filter(Number.isFinite));
+// Edits made this season, from the revision counter.
+function seasonEdits(revs, created, since) {
+  const v = revs.map(r => ({ n: Number(r.n), t: +new Date(r.t) })).filter(r => Number.isFinite(r.n)).sort((a, b) => a.t - b.t); if (!v.length) return 0;
+  const before = v.filter(r => r.t < since), base = before.length ? before[before.length - 1].n : +new Date(created) < since ? v[0].n : 0;
+  return Math.max(0, v[v.length - 1].n - base);
+}
 // A username such as "jrivera22" and "Jo Rivera" are treated as one person when exactly one full name fits.
 function aliases(names) {
   const full = names.filter(n => /\s/.test(n)), map = {};
@@ -542,8 +565,8 @@ $("lk").hidden = !hosted; $("lk").onclick = async () => { if (navigator.share &&
 const MAX = 50, countLabel = n => !n ? "Pick at least one doc" : n > MAX ? `Untick ${n - MAX} (50 docs max)` : "Count " + S(n, "doc");
 /* ---------- remembered picks: doc ids, titles and which names are yours, in this browser only ---------- */
 const KEY = "finalfinal.picks.v1";
-const recall = () => { try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; return { google: (Array.isArray(o.google) ? o.google : []).filter(f => f && typeof f.id === "string").map(f => ({ id: f.id, title: String(f.title || "Untitled document") })), claude: Array.isArray(o.claude) ? o.claude : [], me: Array.isArray(o.me) ? o.me : [], mail: Array.isArray(o.mail) ? o.mail.filter(m => typeof m === "string") : null }; } catch { return { google: [], claude: [], me: [], mail: null }; } };
-const remember = o => { try { localStorage.setItem(KEY, JSON.stringify({ ...recall(), ...o })); } catch {} };
+const recall = () => { try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; return { v: o.v || 0, google: (Array.isArray(o.google) ? o.google : []).filter(f => f && typeof f.id === "string").map(f => ({ id: f.id, title: String(f.title || "Untitled document") })), claude: Array.isArray(o.claude) ? o.claude : [], me: Array.isArray(o.me) ? o.me : [], mail: Array.isArray(o.mail) ? o.mail.filter(m => typeof m === "string") : null }; } catch { return { v: 0, google: [], claude: [], me: [], mail: null }; } };
+const remember = o => { try { localStorage.setItem(KEY, JSON.stringify({ ...recall(), ...o, ...(o.google || o.claude ? { v: 2 } : {}) })); } catch {} };
 const forget = () => { try { localStorage.removeItem(KEY); } catch {} };
 
 /* ---------- counselors ---------- */
@@ -553,7 +576,8 @@ const counselors = () => recall().mail || (names.length ? schoolMail(names[0]) :
 const seasonStart = () => { const d = new Date(); return (d.getMonth() < 4 ? d.getFullYear() - 1 : d.getFullYear()) + "-05-01"; }; // edits since May 1 of this application year
 const mailBox = () => `${names.length > 1 ? `<label>Your school<br><select id="sc"><option value="">Choose a school</option>${names.map(n => `<option>${h(n)}</option>`).join("")}</select></label>` : ""}<label>Counselor emails, one per line<br><textarea id="em" rows="3" spellcheck="false" autocapitalize="off">${h(counselors().join("\n"))}</textarea></label>`;
 const wireMail = () => { if ($("sc")) $("sc").onchange = e => { if (e.target.value) $("em").value = schoolMail(e.target.value).join("\n"); }; };
-const kb = n => n >= 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB";
+const sinceMs = () => { const [y, m, d] = seasonStart().split("-").map(Number); return +new Date(y, m - 1, d); };
+const rate = f => { f.pick = f.edits != null && essayScore(f) >= 3; return f; }, byEdits = (a, b) => (b.edits ?? -1) - (a.edits ?? -1);
 
 /* ---------- connecting ---------- */
 const box = $("cxb"), panel = (html) => { box.innerHTML = `<button class="x" id="cxx" aria-label="Close">×</button>${html}`; $("cxx").onclick = () => $("cx").close(); if (!$("cx").open) $("cx").showModal(); };
@@ -587,56 +611,99 @@ async function viaClaude() {
   const mcp = await Promise.race([window.claude.use("mcp"), new Promise(r => setTimeout(() => r(null), 20000))]);
   if (!mcp) return fail("Drive isn't available here", "This version uses your own Claude account's Google Drive connector. Open it while signed in to the Claude account that owns it.");
   const call = async (tool, input) => { for (let i = 0; ; i++) try { const r = await mcp.callTool("Google Drive", tool, input); let p = r.payload; if (typeof p === "string") p = JSON.parse(p); return p || {}; } catch (e) { if (i < 2 && (e?.retryable || e?.code === "rate_limited")) { await new Promise(r => setTimeout(r, 1500 * (i + 1))); continue; } throw e; } };
-  const since = seasonStart(), yr = since.slice(0, 4); let files = [], tok;
-  const shared = async mail => { if (!mail.length) return []; const who = mail.map(m => `'${m}' in writers or '${m}' in readers`).join(" or "), out = []; let t; for (let i = 0; i < 4; i++) { const r = await call("search_files", { query: `mimeType = 'application/vnd.google-apps.document' and modifiedTime > '${since}T00:00:00Z' and (${who})`, pageSize: 100, excludeContentSnippets: true, includeRichMetadata: true, orderBy: "modifiedTime desc", ...(t ? { pageToken: t } : {}) }); out.push(...(r.files || [])); t = r.nextPageToken; if (!t) break; } return out.filter(f => !mail.includes(String(f.owner).toLowerCase())).map(f => ({ ...f, shared: true, noted: !!f.lastCommentedTime })); };
-  let sh = []; try { sh = await shared(counselors()); } catch (e) { console.warn("Counselor search failed:", e?.code); }
-  try { for (let i = 0; i < 6; i++) { const r = await call("search_files", { query: `mimeType = 'application/vnd.google-apps.document' and modifiedTime > '${since}T00:00:00Z'`, pageSize: 50, excludeContentSnippets: true, orderBy: "modifiedTime desc", ...(tok ? { pageToken: tok } : {}) }); files.push(...(r.files || [])); tok = r.nextPageToken; if (!tok) break; } }
-  catch (e) { const c = e?.code; return fail("Drive didn't open", ["server_not_connected", "needs_reauth", "server_not_found"].includes(c) ? "Connect Google Drive in your Claude connector settings, then try again." : ["not_granted", "approval_required", "consent_required"].includes(c) ? "This page needs your OK to read from Google Drive. Try again and choose Allow." : "Google Drive returned an error (" + (c || "unknown") + "). Try again in a minute."); }
-  files = [...new Map([...files, ...sh].map(f => [f.id, f])).values()]; if (!files.length) return fail("No docs found", "There are no Google Docs changed since May " + yr + " in this Drive.");
-  choose(files, f => loadClaude(f, call), yr, false);
+  const since = seasonStart(), yr = since.slice(0, 4), doc = `mimeType = 'application/vnd.google-apps.document' and modifiedTime > '${since}T00:00:00Z'`;
+  const list = async (query, most) => { const out = []; let t; while (out.length < most) { const r = await call("search_files", { query, pageSize: 100, excludeContentSnippets: true, includeRichMetadata: true, orderBy: "modifiedTime desc", ...(t ? { pageToken: t } : {}) }); out.push(...(r.files || [])); t = r.nextPageToken; if (!t) break; } return out; };
+  const top = a => topOf(a.reduce((m, x) => { if (x) m[x] = (m[x] || 0) + 1; return m; }, {}))[0]?.[0];
+  const scan = async (mail, fresh) => {
+    let files, sh = []; progress("Looking for your essays");
+    try { files = await list(doc, 300); }
+    catch (e) { const c = e?.code; return fail("Drive didn't open", ["server_not_connected", "needs_reauth", "server_not_found"].includes(c) ? "Connect Google Drive in your Claude connector settings, then try again." : ["not_granted", "approval_required", "consent_required"].includes(c) ? "This page needs your OK to read from Google Drive. Try again and choose Allow." : "Google Drive returned an error (" + (c || "unknown") + "). Try again in a minute."); }
+    if (mail.length) try { sh = await list(doc + " and (" + mail.map(m => `'${m}' in writers or '${m}' in readers`).join(" or ") + ")", 200); } catch (e) { console.warn("Counselor search failed:", e?.code); }
+    files = [...new Map([...files, ...sh].map(f => [f.id, f])).values()]; if (!files.length) return fail("No docs found", "There are no Google Docs changed since May " + yr + " in this Drive.");
+    const ids = new Set(sh.map(f => f.id)), me = top(files.map(f => f.owner)), mine = new Set([top(files.map(f => f.lastModifyingUserName)), files.find(f => f.owner === me)?.ownerName, ...recall().me].filter(Boolean));
+    files = files.map(f => ({ ...f, shared: ids.has(f.id), noted: !!f.lastCommentedTime, owned: f.owner === me }));
+    // Edit counts take one request per doc, so ask only about docs that could still qualify.
+    const maybe = files.map(f => [f, essayScore(f)]).filter(x => x[1] >= 1).sort((a, b) => b[1] - a[1]).slice(0, 120).map(x => x[0]);
+    await pool(maybe, 6, async f => { try { f.revs = (await call("list_file_revisions", { fileId: f.id })).revisions || []; f.total = lastCount(f.revs); f.edits = seasonEdits(f.revs.map(v => ({ n: v.id, t: v.modifiedTime })), f.createdTime, sinceMs()); f.mine = f.owned || f.revs.some(v => mine.has(v.lastModifyingUserName)); rate(f); } catch (e) { console.warn("No edit history:", e?.code); } }, n => $("cx").open && progress("Counting edits", n, maybe.length));
+    choose(files, { back: recall().v === 2 && !fresh ? recall().claude : [], again: m => scan(m, true), count: use => { remember({ claude: use.map(f => f.id) }); gather(use, f => loadClaude(f, call)); } });
+  };
+  scan(counselors());
 }
 async function loadClaude(f, call) {
-  const [r, c] = await Promise.all([call("list_file_revisions", { fileId: f.id }), call("read_file_content", { fileId: f.id, includeComments: true }).catch(() => ({}))]), text = cleanText(c.fileContent || ""), post = p => ({ who: p?.authorName, text: p?.content || "", t: p?.modifiedTime });
+  const [r, c] = await Promise.all([f.revs ? { revisions: f.revs } : call("list_file_revisions", { fileId: f.id }), call("read_file_content", { fileId: f.id, includeComments: true }).catch(() => ({}))]), text = cleanText(c.fileContent || ""), post = p => ({ who: p?.authorName, text: p?.content || "", t: p?.modifiedTime });
   return { title: f.title, created: f.createdTime, text, words: words(text).length, revs: (r.revisions || []).map(v => ({ n: v.id, t: v.modifiedTime, who: v.lastModifyingUserName })), comments: (c.commentThreads || []).map(t => ({ ...post(t.headPost), resolved: t.status === "RESOLVED", replies: (t.replies || []).map(post) })) };
 }
-function choose(files, load, yr, fresh) {
-  const like = /essay|common ?app|supp|personal statement|why (us|this|school)|college|uc |piq|activit|roommate|draft|application/i; const old = new Set(recall().claude), big = (a, b) => (Number(b.fileSize) || 0) - (Number(a.fileSize) || 0), noted = files.filter(f => f.shared && f.noted).sort(big), back = !fresh && files.some(f => old.has(f.id)), on = new Set((back ? files.filter(f => old.has(f.id)) : noted.length ? noted.slice(0, MAX) : files.filter(f => like.test(f.title)).slice(0, MAX)).map(f => f.id));
-  panel(`<h2>Pick your essay docs</h2><p>Changed since May ${yr}. ${back ? "The docs you counted last time are ticked." : noted.length ? `We ticked ${S(on.size, "doc")} shared with your counselors that ${on.size === 1 ? "has" : "have"} comments, biggest first. Edit the list however you like.` : "Docs that look like essays are already ticked, so check the list."} You can count up to 50 docs at a time.</p><input type="search" id="fs" aria-label="Search your docs" placeholder="Search your docs"><ul class="pick" id="fl"></ul><div class="row"><button id="ok"></button>${back && noted.length ? `<button class="alt" id="cn">Tick counselor docs instead</button>` : ""}</div>`);
-  if ($("cn")) $("cn").onclick = () => choose(files, load, yr, true);
+function choose(files, o) {
+  const old = new Set(o.back), back = files.some(f => old.has(f.id)), ours = files.filter(f => f.pick).sort(byEdits).slice(0, MAX), on = new Set((back ? files.filter(f => old.has(f.id)) : ours).map(f => f.id));
+  panel(`<h2>${back ? "Same essays as last time?" : "Here's what we picked"}</h2><p>${back ? "The docs you counted last time are ticked." : ours.length ? `We ticked ${S(ours.length, "doc")} that ${ours.length === 1 ? "looks" : "look"} like application writing, most edited first.` : "Nothing looked like an application essay, so tick yours below."} Edit the list however you like, up to 50 docs.</p><input type="search" id="fs" aria-label="Search your docs" placeholder="Search your docs"><ul class="pick" id="fl"></ul><div class="row"><button id="ok"></button>${back && ours.length ? `<button class="alt" id="cn">Use our picks instead</button>` : ""}</div><details><summary>Change counselor emails</summary>${mailBox()}<button class="alt" id="ag">Search again</button></details>`);
+  if ($("cn")) $("cn").onclick = () => choose(files, { ...o, back: [] });
+  wireMail(); $("ag").onclick = () => { const m = readMail($("em").value); remember({ mail: m }); o.again(m); };
   const n = () => { $("ok").textContent = countLabel(on.size); $("ok").disabled = !on.size || on.size > MAX; };
-  const draw = () => { const q = $("fs").value.toLowerCase(); $("fl").innerHTML = files.filter(f => f.title.toLowerCase().includes(q)).sort((a, b) => on.has(b.id) - on.has(a.id) || big(a, b)).map(f => `<li><label><input type="checkbox" value="${h(f.id)}" ${on.has(f.id) ? "checked" : ""}><span>${h(f.title)}</span><small>${f.fileSize ? kb(Number(f.fileSize)) + ", " : ""}${new Date(f.modifiedTime).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</small></label></li>`).join("") || "<li>No docs match that search.</li>"; };
+  const sorted = [...files].sort((a, b) => on.has(b.id) - on.has(a.id) || byEdits(a, b));
+  const draw = () => { const q = $("fs").value.toLowerCase(); $("fl").innerHTML = sorted.filter(f => f.title.toLowerCase().includes(q)).map(f => `<li><label><input type="checkbox" value="${h(f.id)}" ${on.has(f.id) ? "checked" : ""}><span>${h(f.title)}</span><small>${f.edits ? S(f.edits, "edit") : new Date(f.modifiedTime).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</small></label></li>`).join("") || "<li>No docs match that search.</li>"; };
   $("fs").oninput = draw; $("fl").onchange = e => { e.target.checked ? on.add(e.target.value) : on.delete(e.target.value); n(); }; draw(); n();
-  $("ok").onclick = () => { remember({ claude: [...on] }); gather(files.filter(f => on.has(f.id)), load); };
+  $("ok").onclick = () => o.count(sorted.filter(f => on.has(f.id)));
 }
 
 /* B. on your own domain: Google sign-in and Google's file picker */
 const script = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("blocked")); }; document.head.append(s); });
 let ready;
 const prep = () => ready || (ready = Promise.all([script("https://apis.google.com/js/api.js").then(() => new Promise(r => gapi.load("picker", r))), script("https://accounts.google.com/gsi/client")]).catch(e => { ready = null; throw e; }));
+const SCOPE = "https://www.googleapis.com/auth/drive.file", LOOK_SCOPE = "https://www.googleapis.com/auth/drive.metadata.readonly";
 async function viaGoogle() {
   progress("Opening Google");
   try { await prep(); } catch { return fail("Google didn't load", "An ad blocker or your network may be blocking Google's sign-in. Allow it and try again."); }
-  google.accounts.oauth2.initTokenClient({ client_id: CONFIG.clientId, scope: "https://www.googleapis.com/auth/drive.file",
+  google.accounts.oauth2.initTokenClient({ client_id: CONFIG.clientId, scope: SCOPE + (AUTO_FIND ? " " + LOOK_SCOPE : ""),
     error_callback: () => fail("Sign-in didn't finish", "The Google window was closed or blocked. Allow pop-ups for this site and try again."),
     callback: r => {
-      if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, "https://www.googleapis.com/auth/drive.file")) return fail("Google said no", "Sign-in needs the box for seeing the files you pick. School accounts can also block new apps; a personal account usually works.");
-      const last = recall().google; if (last.length) review(r.access_token, new Map(last.map(f => [f.id, f])), true); else find(r.access_token);
+      if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return fail("Google said no", "Sign-in needs the box for seeing the files you pick. School accounts can also block new apps; a personal account usually works.");
+      if (AUTO_FIND && google.accounts.oauth2.hasGrantedAllScopes(r, LOOK_SCOPE)) return scanDrive(r.access_token, counselors());
+      const last = recall().google; if (last.length && recall().v === 2) review(r.access_token, new Map(last.map(f => [f.id, f])), true); else find(r.access_token);
     } }).requestAccessToken();
 }
 function find(token) {
-  panel(`<h2>Find the essays your counselors saw</h2><p>We'll open the docs you shared with these people and edited this season. You can change the emails.</p>${mailBox()}<ul class="tips"><li>When the list opens, click the first doc, scroll to the end, hold <kbd>Shift</kbd> and click the last one.</li><li>We'll then tick the ones with comments, biggest first, and you can edit the list.</li></ul><p class="tip">Up to 50 docs at a time.</p><div class="row"><button id="ok">Find them</button><button class="alt" id="self">Pick docs myself</button></div>`);
+  panel(`<h2>Find your most edited essays</h2><p>We'll open the docs these people can see that changed this season. Add anyone else who read your essays, like a private counselor.</p>${mailBox()}<ul class="tips"><li>When the list opens, scroll to the very bottom so every doc loads. Click the last one, scroll back up, hold <kbd>Shift</kbd> and click the first.</li><li>We'll then count the edits in each one, tick the ones that look like essays, and you can edit the list.</li></ul><p class="tip">Up to 50 docs at a time.</p><div class="row"><button id="ok">Find them</button><button class="alt" id="self">Pick docs myself</button></div>`);
   wireMail(); $("self").onclick = () => tips(token);
   $("ok").onclick = () => { const m = readMail($("em").value); if (!m.length) { $("em").focus(); $("em").placeholder = "name@school.org"; return; } remember({ mail: m }); openPicker(token, new Map(), m); };
 }
-// For docs found through counselors: read each one's size and comments, then tick the commented ones, biggest first.
+// For docs picked from the counselor list: count the edits in each one, then tick the ones that look like essays, most edited first.
+const revUrl = id => HV + "files/" + encodeURIComponent(id) + "/revisions?" + new URLSearchParams({ pageSize: 1000, fields: "nextPageToken,revisions(id,modifiedTime,lastModifyingUser(me))" });
+async function countEdits(f, token) {
+  const v = []; let t; do { const r = await (await gfetch(revUrl(f.id) + (t ? "&pageToken=" + encodeURIComponent(t) : ""), token)).json(); v.push(...(r.revisions || [])); t = r.nextPageToken; } while (t);
+  f.total = lastCount(v); f.edits = seasonEdits(v.map(x => ({ n: x.id, t: x.modifiedTime })), f.created, sinceMs()); f.mine = f.owned || v.some(x => x.lastModifyingUser?.me); return rate(f);
+}
 async function rank(token, picked) {
-  const todo = [...picked.values()].filter(f => f.size == null), n = todo.length; if (n) progress("Checking sizes and comments", 0, n);
+  const todo = [...picked.values()].filter(f => f.edits == null), n = todo.length; if (n) progress("Counting edits", 0, n);
   await pool(todo, 6, async f => {
     const base = HV + "files/" + encodeURIComponent(f.id), j = u => gfetch(base + u, token).then(r => r.json());
-    const [m, c] = await Promise.all([j("?fields=size&supportsAllDrives=true").catch(() => ({})), j("/comments?" + new URLSearchParams({ pageSize: 100, fields: "comments(author(me))" })).catch(() => ({}))]);
-    f.size = Number(m.size) || 0; f.notes = (c.comments || []).filter(x => !x.author?.me).length;
-  }, d => $("cx").open && progress("Checking sizes and comments", d, n));
-  review(token, new Map([...picked].sort((a, b) => b[1].size - a[1].size)), false, true);
+    try { const [m, c] = await Promise.all([j("?fields=createdTime,ownedByMe&supportsAllDrives=true"), j("/comments?" + new URLSearchParams({ pageSize: 100, fields: "comments(author(me))" })).catch(() => ({}))]);
+      f.created = m.createdTime; f.owned = !!m.ownedByMe; f.shared = true; f.noted = (c.comments || []).some(x => !x.author?.me); await countEdits(f, token); } catch (e) { console.warn("No edit history:", e?.message); }
+  }, d => $("cx").open && progress("Counting edits", d, n));
+  review(token, new Map([...picked].sort((a, b) => byEdits(a[1], b[1]))), false, true);
+}
+/* With AUTO_FIND on: look through titles and edit history, tick the essays, then have Google hand over just those docs. */
+async function scanDrive(token, mail, fresh) {
+  progress("Looking for your essays");
+  const doc = `mimeType = 'application/vnd.google-apps.document' and trashed = false and modifiedTime > '${seasonStart()}T00:00:00'`;
+  const list = async (q, most) => { const out = []; let t; while (out.length < most) { const r = await (await gfetch(HV + "files?" + new URLSearchParams({ q, pageSize: 200, orderBy: "modifiedTime desc", fields: "nextPageToken,files(id,name,createdTime,modifiedTime,ownedByMe)", ...(t ? { pageToken: t } : {}) }), token)).json(); out.push(...(r.files || [])); t = r.nextPageToken; if (!t) break; } return out; };
+  let all, sh = []; try { all = await list(doc, 400); } catch (e) { console.warn(e); return find(token); }
+  if (mail.length) try { sh = await list(doc + " and (" + mail.map(m => `'${m}' in writers or '${m}' in readers`).join(" or ") + ")", 200); } catch (e) { console.warn("Counselor search failed:", e?.message); }
+  const ids = new Set(sh.map(f => f.id)), files = [...new Map([...all, ...sh].map(f => [f.id, f])).values()].map(f => ({ id: f.id, title: f.name, created: f.createdTime, modifiedTime: f.modifiedTime, owned: !!f.ownedByMe, shared: ids.has(f.id) }));
+  if (!files.length) return find(token);
+  const maybe = files.map(f => [f, essayScore(f)]).filter(x => x[1] >= 1).sort((a, b) => b[1] - a[1]).slice(0, 150).map(x => x[0]);
+  await pool(maybe, 6, async f => { try { await countEdits(f, token); } catch (e) { console.warn("No edit history:", e?.message); } }, n => $("cx").open && progress("Counting edits", n, maybe.length));
+  const had = recall(), opened = new Set(had.google.map(f => f.id)), again = m => scanDrive(token, m, true), back = had.v === 2 && !fresh ? had.google.map(f => f.id) : [];
+  const show = b => choose(files, { back: b, again, count: use => unlock(token, use, opened, () => show(use.map(f => f.id))) }); show(back);
+}
+// Titles and edit counts don't include the text, so Google asks the visitor to open the chosen docs once.
+function unlock(token, use, opened, undo) {
+  const run = list => { remember({ google: list.map(f => ({ id: f.id, title: f.title })) }); gather(list, f => loadGoogle(f, token), docs => compareDrafts(docs, token)); };
+  const need = use.filter(f => !opened.has(f.id)); if (!need.length) return run(use);
+  panel(`<h2>One last step</h2><p>Google will show just ${need.length === 1 ? "this doc" : "these " + S(need.length, "doc")}. Select ${need.length === 1 ? "it" : "them all"} so the site can read ${need.length === 1 ? "it" : "them"}.</p><ul class="tips"><li>Click the first doc, scroll to the bottom, hold <kbd>Shift</kbd> and click the last one.</li></ul><div class="row"><button id="ok">Open the list</button><button class="alt" id="un">Go back</button></div>`);
+  $("un").onclick = undo;
+  $("ok").onclick = () => { $("cx").close(); const g = google.picker, v = new g.DocsView(g.ViewId.DOCUMENTS).setMode(g.DocsViewMode.LIST).setFileIds(need.map(f => f.id).join(","));
+    new g.PickerBuilder().addView(v).enableFeature(g.Feature.MULTISELECT_ENABLED).setMaxItems(MAX).setTitle("Select all of these").setAppId(CONFIG.projectNumber).setDeveloperKey(CONFIG.apiKey).setOAuthToken(token).setOrigin(location.origin)
+      .setCallback(d => { const a = d[g.Response.ACTION]; if (a === g.Action.CANCEL) return undo(); if (a !== g.Action.PICKED) return; d[g.Response.DOCUMENTS].forEach(f => opened.add(f[g.Document.ID])); const got = use.filter(f => opened.has(f.id)); got.length ? run(got) : undo(); }).build().setVisible(true); };
 }
 function tips(token) {
   panel(`<h2>Before you pick</h2><ul class="tips"><li><b>On a Mac,</b> hold <kbd>Command ⌘</kbd> and click each doc you want.</li><li><b>On Windows,</b> hold <kbd>Ctrl</kbd> and click each one.</li><li><b>For a whole run of docs,</b> click the first, hold <kbd>Shift</kbd>, then click the last.</li><li><b>On a phone,</b> if you can only pick one, choose Add more docs on the next screen.</li></ul><p>You can count up to 50 docs at a time.</p><button id="ok">Choose my docs</button>`);
@@ -645,7 +712,7 @@ function tips(token) {
 function openPicker(token, picked, mail) {
       $("cx").close(); const g = google.picker, view = own => new g.DocsView(g.ViewId.DOCUMENTS).setMode(g.DocsViewMode.LIST).setOwnedByMe(own);
       const q = mail && new g.DocsView(g.ViewId.DOCUMENTS).setMode(g.DocsViewMode.LIST).setQuery(`after:${seasonStart()} ` + mail.map(m => "sharedwith:" + m).join(" OR "));
-      const b = new g.PickerBuilder(); if (q) b.addView(q); b.addView(view(true)).addView(view(false)).enableFeature(g.Feature.MULTISELECT_ENABLED).setMaxItems(MAX).setTitle(mail ? "Click the first doc, then hold Shift and click the last (up to 50)" : "Hold Command (Mac) or Ctrl (Windows) to pick several, up to 50").setAppId(CONFIG.projectNumber).setDeveloperKey(CONFIG.apiKey).setOAuthToken(token).setOrigin(location.origin)
+      const b = new g.PickerBuilder(); if (q) b.addView(q); b.addView(view(true)).addView(view(false)).enableFeature(g.Feature.MULTISELECT_ENABLED).setMaxItems(MAX).setTitle(mail ? "Scroll to the bottom, click the last doc, then hold Shift and click the first (up to 50)" : "Hold Command (Mac) or Ctrl (Windows) to pick several, up to 50").setAppId(CONFIG.projectNumber).setDeveloperKey(CONFIG.apiKey).setOAuthToken(token).setOrigin(location.origin)
         .setCallback(d => {
           const act = d[g.Response.ACTION];
           if (act === g.Action.PICKED) for (const f of d[g.Response.DOCUMENTS]) if (!picked.has(f[g.Document.ID])) picked.set(f[g.Document.ID], { id: f[g.Document.ID], title: f[g.Document.NAME] });
@@ -654,8 +721,8 @@ function openPicker(token, picked, mail) {
         }).build().setVisible(true);
 }
 function review(token, picked, back, ranked) {
-  const all = [...picked.values()], noted = ranked ? all.filter(f => f.notes) : [], on = new Set((noted.length ? noted : all).slice(0, MAX).map(f => f.id));
-  panel(`<h2>${back ? "Same essays as last time?" : ranked ? "Here's what we picked" : "Are these all your essays?"}</h2><p>${back ? "This browser remembered your picks. Untick any you don't want, or add more." : noted.length ? `We ticked ${S(on.size, "doc")} with comments from other people, biggest first. Edit the list however you like.` : ranked ? "None of these have comments from other people, so we ticked them all, biggest first." : "Untick anything you picked by accident."}</p><p class="tip">Adding more? Hold <kbd>Command ⌘</kbd> on a Mac, or <kbd>Ctrl</kbd> on Windows, to pick several. The limit is 50 docs.</p><ul class="pick" id="fl">${all.map(f => `<li><label><input type="checkbox" value="${h(f.id)}" ${on.has(f.id) ? "checked" : ""}><span>${h(f.title)}</span>${f.size != null ? `<small>${f.size ? kb(f.size) + ", " : ""}${S(f.notes, "comment")}</small>` : ""}</label></li>`).join("")}</ul><div class="row"><button id="ok"></button><button class="alt" id="more">Add more docs</button>${back ? `<button class="alt" id="cn">Find counselor docs</button><button class="alt" id="fg">Forget these</button>` : ""}</div>`);
+  const all = [...picked.values()], noted = ranked ? all.filter(f => f.pick) : [], on = new Set((noted.length ? noted : all).slice(0, MAX).map(f => f.id));
+  panel(`<h2>${back ? "Same essays as last time?" : ranked ? "Here's what we picked" : "Are these all your essays?"}</h2><p>${back ? "This browser remembered your picks. Untick any you don't want, or add more." : noted.length ? `We ticked ${S(on.size, "doc")} that ${on.size === 1 ? "looks" : "look"} like application writing, most edited first. Edit the list however you like.` : ranked ? "We couldn't tell which of these are essays, so we ticked them all, most edited first." : "Untick anything you picked by accident."}</p><p class="tip">Adding more? Hold <kbd>Command ⌘</kbd> on a Mac, or <kbd>Ctrl</kbd> on Windows, to pick several. The limit is 50 docs.</p><ul class="pick" id="fl">${all.map(f => `<li><label><input type="checkbox" value="${h(f.id)}" ${on.has(f.id) ? "checked" : ""}><span>${h(f.title)}</span>${f.edits ? `<small>${S(f.edits, "edit")}</small>` : ""}</label></li>`).join("")}</ul><div class="row"><button id="ok"></button><button class="alt" id="more">Add more docs</button>${back ? `<button class="alt" id="cn">Find my most edited essays</button><button class="alt" id="fg">Forget these</button>` : ""}</div>`);
   if (back) $("cn").onclick = () => find(token);
   if (back) $("fg").onclick = () => { forget(); find(token); };
   const n = () => { $("ok").textContent = countLabel(on.size); $("ok").disabled = !on.size || on.size > MAX; }; n();
