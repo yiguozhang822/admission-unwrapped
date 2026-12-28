@@ -158,13 +158,6 @@ svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:600 12px
 /* ===== To let anyone connect Google Drive on your own domain, fill these in. See SETUP.md ===== */
 const CONFIG = { clientId: "", apiKey: "", projectNumber: "" };
 
-/* ===== Counselors whose docs get picked automatically. To add a school, copy the line and change it:
-   "Another School": { domain: "example.org", people: ["name1", "name2"] },
-   With two or more schools listed, visitors get a menu to choose theirs. ===== */
-const SCHOOLS = {
-  "Woodside Priory": { domain: "prioryca.org", people: ["nmath", "cbrokpala", "aishida"] },
-};
-
 /* ===== true: the site looks through each visitor's Drive (titles and edit history) and picks essays by itself.
    Google then shows new visitors an "unverified app" screen, and stops at 100 new users for this Google project, for good,
    unless Google verifies the app. Read "Finding essays automatically" in SETUP.md before turning it on. ===== */
@@ -565,17 +558,15 @@ $("lk").hidden = !hosted; $("lk").onclick = async () => { if (navigator.share &&
 const MAX = 50, countLabel = n => !n ? "Pick at least one doc" : n > MAX ? `Untick ${n - MAX} (50 docs max)` : "Count " + S(n, "doc");
 /* ---------- remembered picks: doc ids, titles and which names are yours, in this browser only ---------- */
 const KEY = "finalfinal.picks.v1";
-const recall = () => { try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; return { v: o.v || 0, google: (Array.isArray(o.google) ? o.google : []).filter(f => f && typeof f.id === "string").map(f => ({ id: f.id, title: String(f.title || "Untitled document") })), claude: Array.isArray(o.claude) ? o.claude : [], me: Array.isArray(o.me) ? o.me : [], mail: Array.isArray(o.mail) ? o.mail.filter(m => typeof m === "string") : null }; } catch { return { v: 0, google: [], claude: [], me: [], mail: null }; } };
+const recall = () => { try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; return { v: o.v || 0, google: (Array.isArray(o.google) ? o.google : []).filter(f => f && typeof f.id === "string").map(f => ({ id: f.id, title: String(f.title || "Untitled document") })), claude: Array.isArray(o.claude) ? o.claude : [], me: Array.isArray(o.me) ? o.me : [], counselorEmails: Array.isArray(o.counselorEmails) ? o.counselorEmails.filter(m => typeof m === "string") : [] }; } catch { return { v: 0, google: [], claude: [], me: [], counselorEmails: [] }; } };
 const remember = o => { try { localStorage.setItem(KEY, JSON.stringify({ ...recall(), ...o, ...(o.google || o.claude ? { v: 2 } : {}) })); } catch {} };
 const forget = () => { try { localStorage.removeItem(KEY); } catch {} };
 
 /* ---------- counselors ---------- */
-const schoolMail = k => SCHOOLS[k].people.map(n => n.includes("@") ? n : n + "@" + SCHOOLS[k].domain), names = Object.keys(SCHOOLS);
 const readMail = t => [...new Set((t.toLowerCase().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g) || []))].slice(0, 10);
-const counselors = () => recall().mail || (names.length ? schoolMail(names[0]) : []);
+const counselors = () => recall().counselorEmails;
 const seasonStart = () => { const d = new Date(); return (d.getMonth() < 4 ? d.getFullYear() - 1 : d.getFullYear()) + "-05-01"; }; // edits since May 1 of this application year
-const mailBox = () => `${names.length > 1 ? `<label>Your school<br><select id="sc"><option value="">Choose a school</option>${names.map(n => `<option>${h(n)}</option>`).join("")}</select></label>` : ""}<label>Counselor emails, one per line<br><textarea id="em" rows="3" spellcheck="false" autocapitalize="off">${h(counselors().join("\n"))}</textarea></label>`;
-const wireMail = () => { if ($("sc")) $("sc").onchange = e => { if (e.target.value) $("em").value = schoolMail(e.target.value).join("\n"); }; };
+const mailBox = () => `<label>Counselor email(s), one per line<br><textarea id="em" rows="3" spellcheck="false" autocapitalize="off" placeholder="counselor@school.edu">${h(counselors().join("\n"))}</textarea></label>`;
 const sinceMs = () => { const [y, m, d] = seasonStart().split("-").map(Number); return +new Date(y, m - 1, d); };
 const rate = f => { f.pick = f.edits != null && essayScore(f) >= 3; return f; }, byEdits = (a, b) => (b.edits ?? -1) - (a.edits ?? -1);
 
@@ -637,7 +628,7 @@ function choose(files, o) {
   const old = new Set(o.back), back = files.some(f => old.has(f.id)), ours = files.filter(f => f.pick).sort(byEdits).slice(0, MAX), on = new Set((back ? files.filter(f => old.has(f.id)) : ours).map(f => f.id));
   panel(`<h2>${back ? "Same essays as last time?" : "Here's what we picked"}</h2><p>${back ? "The docs you counted last time are ticked." : ours.length ? `We ticked ${S(ours.length, "doc")} that ${ours.length === 1 ? "looks" : "look"} like application writing, most edited first.` : "Nothing looked like an application essay, so tick yours below."} Edit the list however you like, up to 50 docs.</p><input type="search" id="fs" aria-label="Search your docs" placeholder="Search your docs"><ul class="pick" id="fl"></ul><div class="row"><button id="ok"></button>${back && ours.length ? `<button class="alt" id="cn">Use our picks instead</button>` : ""}</div><details><summary>Change counselor emails</summary>${mailBox()}<button class="alt" id="ag">Search again</button></details>`);
   if ($("cn")) $("cn").onclick = () => choose(files, { ...o, back: [] });
-  wireMail(); $("ag").onclick = () => { const m = readMail($("em").value); remember({ mail: m }); o.again(m); };
+  $("ag").onclick = () => { const m = readMail($("em").value); remember({ counselorEmails: m }); o.again(m); };
   const n = () => { $("ok").textContent = countLabel(on.size); $("ok").disabled = !on.size || on.size > MAX; };
   const sorted = [...files].sort((a, b) => on.has(b.id) - on.has(a.id) || byEdits(a, b));
   const draw = () => { const q = $("fs").value.toLowerCase(); $("fl").innerHTML = sorted.filter(f => f.title.toLowerCase().includes(q)).map(f => `<li><label><input type="checkbox" value="${h(f.id)}" ${on.has(f.id) ? "checked" : ""}><span>${h(f.title)}</span><small>${f.edits ? S(f.edits, "edit") : new Date(f.modifiedTime).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</small></label></li>`).join("") || "<li>No docs match that search.</li>"; };
@@ -662,9 +653,9 @@ async function viaGoogle() {
     } }).requestAccessToken();
 }
 function find(token) {
-  panel(`<h2>Find your most edited essays</h2><p>We'll open the docs these people can see that changed this season. Add anyone else who read your essays, like a private counselor.</p>${mailBox()}<ul class="tips"><li>When the list opens, scroll to the very bottom so every doc loads. Click the last one, scroll back up, hold <kbd>Shift</kbd> and click the first.</li><li>We'll then count the edits in each one, tick the ones that look like essays, and you can edit the list.</li></ul><p class="tip">Up to 50 docs at a time.</p><div class="row"><button id="ok">Find them</button><button class="alt" id="self">Pick docs myself</button></div>`);
-  wireMail(); $("self").onclick = () => tips(token);
-  $("ok").onclick = () => { const m = readMail($("em").value); if (!m.length) { $("em").focus(); $("em").placeholder = "name@school.org"; return; } remember({ mail: m }); openPicker(token, new Map(), m); };
+  panel(`<h2>Quick Find</h2><p>Enter your college counselor’s email. The documents you shared with them are likely to be your college essays. We’ll find matching docs edited this application season, then you can review and edit the list.</p>${mailBox()}<ul class="tips"><li>When the list opens, scroll to the very bottom so every doc loads. Click the last one, scroll back up, hold <kbd>Shift</kbd> and click the first.</li><li>We’ll count the edits and suggest the most likely essays.</li></ul><p class="tip">Up to 50 docs at a time.</p><div class="row"><button id="ok">Find essays</button><button class="alt" id="self">Pick docs myself</button></div>`);
+  $("self").onclick = () => tips(token);
+  $("ok").onclick = () => { const m = readMail($("em").value); if (!m.length) { $("em").focus(); $("em").placeholder = "counselor@school.edu"; return; } remember({ counselorEmails: m }); openPicker(token, new Map(), m); };
 }
 // For docs picked from the counselor list: count the edits in each one, then tick the ones that look like essays, most edited first.
 const revUrl = id => HV + "files/" + encodeURIComponent(id) + "/revisions?" + new URLSearchParams({ pageSize: 1000, fields: "nextPageToken,revisions(id,modifiedTime,lastModifyingUser(me))" });
